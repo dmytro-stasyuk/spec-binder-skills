@@ -321,14 +321,17 @@ Don't fall back to reviewing in the chat without the tools, unless the author as
      and `implementation-detail`, for UI mechanics or a technical mechanism in a step, such as a button to click or
      an endpoint to call. Find the marker class that covers the spec and the `@Gherkin2JUnitOptions` that apply to
      it, as [java-wiring.md](../automate-spec/references/java-wiring.md) says:
-     - **With `enableCompositeSteps = true`**, and `useStepKeywordInStepMethodName` off: the fix puts the steps,
-       even a single one, under a new step stating that fact or intent, as a composite step, as
+     - **With `enableCompositeSteps = true`**, the fix puts the steps, even a single one, under a new step
+       stating that fact or intent, as a composite step, as
        [composite-steps.md](../extract-composite-step/references/composite-steps.md) says: `When I save the
        invoice` with `* I click the Save button` under it. The steps stay as they are, as its `*` sub-steps, so
        the test still calls the same step methods with the same values. Say so in the message.
      - **Otherwise** the fix rewrites the steps as that one step. In a Java project, add in the message, in a
-       paragraph of its own, that the `extract-composite-step` skill can turn composite steps on and make the
-       change without changing what the test does, since the step this fix writes has no step method yet.
+       paragraph of its own, that the step this fix writes has no step method yet, and that with composite steps
+       turned on for the spec, by `@Gherkin2JUnitOptions(enableCompositeSteps = true)` on its marker class, the
+       `extract-composite-step` skill can make the change without changing what the test does. Turning them on
+       also makes every step already written with `*`, in the specs that marker covers, a sub-step of the step above
+       it. That step's own step code is then no longer called, so whatever it did, such as a check, stops happening.
    - A finding about the spec file's name gives `rename` in place of `rewrite`: the file's new name alone, such as
      `"rename": "RefundOrder.specb"`, with no folder and keeping the file's extension. Put the finding on the spec's
      first line (`Ability:`), quoting its title, and say in the message what the name suggests the spec is about

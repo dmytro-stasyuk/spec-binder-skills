@@ -127,7 +127,7 @@ publish the change as [section 6](#6-as-a-review-finding-with---as-review-findin
 Remove each moved part from the original with the blank line before it, so the parts left are separated by one
 blank line as before, and write the new block where section 3 places it. Make the change as
 [changing-a-spec-file.md](../review-spec/references/changing-a-spec-file.md) says: in the IDE's editor when you
-can, every place in one call, so the Rules and Examples the author folded stay folded. The spec's step methods
+can, so the Rules and Examples the author folded stay folded. The spec's step methods
 stay where they are: a file with several blocks generates one test class, whose steps all its blocks share.
 
 With `--own-file`, go on to move the new block into a spec file of its own: follow `separate-out-specs` for the
@@ -140,12 +140,12 @@ Only for Java projects with JUnit 5 tests. Otherwise say the run is the author's
 [java-wiring.md](../automate-spec/references/java-wiring.md) says how a spec's test class is found and how to
 build and run it; read it first. If the spec has no test class yet, it isn't wired: say so and skip the run.
 
-1. **Before writing the file**, rebuild and run the spec's test class, and note which Examples pass, by their
-   titles, with their Rule's title where an Example's title repeats: the test classes and methods are named by
-   position, and the new block renumbers them. Match each Example to its result after the move by where you moved
-   it.
-2. **After writing it**, and after `separate-out-specs` with `--own-file`, rebuild and run the test classes again,
-   both of them when the new block has its own.
+1. **Before writing the file**, rebuild with `clean` and run the spec's test class, and note which Examples pass,
+   each row of an outline's Examples table on its own, by their titles, with their Rule's title where an Example's
+   title repeats: the test classes and methods are named by position, and the new block renumbers them. Match each
+   Example to its result after the move by where you moved it.
+2. **After writing it**, and after `separate-out-specs` with `--own-file`, rebuild with `clean` and run the test
+   classes again, both of them when the new block has its own.
 3. **An Example that passed before and fails now** most likely lost a `Background:` step it relied on. Put the
    step back in the `Background:` of the Example's block, or of its Rule, and run again until those Examples
    pass. Name every step you put back in the report, and drop it from the list of removed steps. If no removed

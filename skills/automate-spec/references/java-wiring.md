@@ -44,7 +44,8 @@ with it. What an unimplemented step does depends on `unimplementedStepBehavior`:
 
 In both modes:
 - SpecBinder is an annotation processor. It runs during `javac` (test compilation), so the generated class
-  exists only after the test sources compile, and is regenerated on every build. Never edit it.
+  exists only after the test sources compile, and is regenerated whenever they compile. A build after a change to
+  spec files alone finds nothing to compile and keeps the old one, so rebuild with `clean` then. Never edit it.
 - Generated sources land in `target/generated-test-sources/test-annotations/` (Maven) or
   `build/generated/sources/annotationProcessor/java/test/` (Gradle).
 - The generated class's name is the spec file's name plus a suffix: `classSuffixIfAbstract` (default
@@ -74,11 +75,14 @@ In both modes:
 - **Rule**: a non-static `@Nested` inner class `Rule_1`, `Rule_2`, …; its Examples are
   `rule_1_scenario_1`, …. Being inner classes, they call the same step methods and see the same fields as the
   outer test instance.
-- **Background**: a `@BeforeEach` method calling the steps: `background(TestInfo)` at Ability level,
-  `ruleBackground(TestInfo)` inside a Rule's class. The Ability's runs first, then the Rule's.
+- **Background**: a `@BeforeEach` method calling the steps: `background()` at Ability level, `ruleBackground()`
+  inside a Rule's class, taking `TestInfo` or another JUnit parameter only when one of its steps needs it (before
+  SpecBinder 2026.52.0, always `TestInfo`). The Ability's runs first, then the Rule's.
 - **Scenario Outline** with `Examples:`: one `@ParameterizedTest` with a `@CsvSource` holding the table. Each
-  `<placeholder>` in a step becomes a step argument, typed from its column (a column falls back to `String` if
-  any value doesn't fit the inferred type).
+  `"<placeholder>"` in a step, in double quotes, becomes a step argument, typed as a quoted value is, from every
+  value of its column and the step's other uses. One written outside double quotes is plain step text: a word of
+  the step method's name, whose value doesn't reach the step (in SpecBinder 2026.52.0 and earlier, it became a step
+  argument too).
 - **Empty Example or Rule** (title only): a test that fails (`emptyScenarioBehavior` /
   `emptyRuleBehavior`: `FAIL` by default, or `ABORT`, or `COMPILATION_ERROR`), tagged `new`.
 - **Tags**: `@Tag` on the class, Rule class or test method.
@@ -91,7 +95,8 @@ class above it) in concrete mode.
 ## Step methods
 
 The generated class declares each distinct step once: as `public abstract void …` in abstract mode, or as a
-`public void …` stub in concrete mode.
+`public void …` stub in concrete mode. A composite step, a step followed by `*` sub-steps where composite steps
+are on, gets a `protected` composite method instead, which runs its sub-steps and needs no implementation.
 
 **Names.** Derived from the step's text:
 - The keyword (`Given`, `When`, `Then`, `And`, `But`, `*`) is dropped, so the same text under different
@@ -100,13 +105,19 @@ The generated class declares each distinct step once: as `public abstract void �
   letter and the rest of it in lower case (`the JSON report` → `theJsonReport`).
 - Characters that can't be in a Java identifier are dropped. Inside a word, punctuation other than an
   apostrophe starts a new capital (`signed-in` → `SignedIn`, `user's` → `Users`).
-- Each `"quoted value"` (and each `<placeholder>` in an outline) is replaced by `$p1`, `$p2`, … in place:
-  `I see the "Free shipping" banner` → `iSeeThe$p1Banner`.
+- Each `"quoted value"`, an outline's `"<placeholder>"` included, is replaced by `$p1`, `$p2`, … in place:
+  `I see the "Free shipping" banner` → `iSeeThe$p1Banner`. A placeholder written without quotes is a word of the
+  name like the rest of the text: `the fine should be <fine>` → `theFineShouldBeFine`.
 
-**Parameters.** One per quoted value or placeholder, in order, named `p1`, `p2`, … (you may rename them in
-your override). Types are inferred from the value: `true`/`false` → `Boolean`, whole numbers → `Integer`
-(`Long` if too large), decimals → `Double`, a single character → `Character`, anything else → `String`. So
-`"1"` and `"1.5"` in two uses of one step can clash; the compiler will say so.
+**Parameters.** One per quoted value, in order, named `p1`, `p2`, … (you may rename them in your override).
+Types are inferred from the value: `true`/`false` → `Boolean`, whole numbers → `Integer` (`Long` if too large),
+decimals → `Double`, a single character → `Character`, anything else → `String`. Two kinds of number keep the
+text they are written with: a whole number with leading zeros, such as `"0042"`, is a `String`, and a decimal
+whose digits after the point end in a zero, such as `"10.60"`, a `BigDecimal` (in SpecBinder 2026.52.0 and
+earlier, the octal number 34 and the `Double` 10.6). A step method written by hand that takes a `Double` for such
+a decimal still gets it. A parameter takes the type that fits its value in every use of the step, and an
+outline's Examples column takes it too: `"1"` in one use and `"1.5"` in another make it a `Double`, `"1.5"` and
+`"10.60"` a `BigDecimal`, and `"1"` and `"Dune"` a `String`.
 
 **Doc string.** A step followed by `"""` gets one extra trailing `String docString` parameter. The text arrives
 verbatim (indentation kept) and ends with a newline. A content type after the opening `"""` (`json`, `svg`, …)
@@ -262,12 +273,16 @@ can offer **Accept actual** (it rewrites the expected value in the spec with the
 Build and run tests with the project's build tool from the command line, even when an IDE is connected. If the
 user explicitly asks you to use the IDE, use its build and run tools instead. On the command line, use the
 project's wrapper (`./mvnw`, `./gradlew`) when there is one:
-- Generate and compile: `mvn -q test-compile` or `gradle compileTestJava`.
+- Generate and compile: `mvn -q clean test-compile` or `gradle clean compileTestJava`. Without `clean`, a build
+  after a change to spec files alone compiles nothing, and the old generated class stays.
 - Run one class: `mvn -Dtest=CartTest test` (add `-pl <module> -am -Dsurefire.failIfNoSpecifiedTests=false`
   in a multi-module build), or `gradle test --tests 'com.acme.cart.CartTest'` (`:<module>:test` for a
   module).
 - Check the run included the Examples under Rules (they run as nested classes such as `CartTest$Rule_1`). If
-  they are missing, widen the filter to `CartTest*`.
+  they are missing, widen the filter to `CartTest*`. Maven's results are in `target/surefire-reports/`, one
+  `TEST-<class>.xml` per class: the Examples under a Rule are listed there as testcases whose `classname` is the
+  Rule's display name (`Rule: …`), and the class's own count, in the XML and on the summary line, can be 0 when
+  every Example is under a Rule.
 - Run some of its Examples: find each one's test method in the generated class by its `@DisplayName`
   (`scenario_2`, or `rule_1_scenario_2` in the nested class `Rule_1`), then filter on it:
   `mvn -Dtest='CartTest#scenario_2+scenario_3' test`, `mvn -Dtest='CartTest$Rule_1' test`, or

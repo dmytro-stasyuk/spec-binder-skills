@@ -167,8 +167,9 @@ part of it selected in the editor, in the spec's Claude Code session, and its me
 
 The new steps need composite steps turned on for the spec, which SpecBinder leaves off by default:
 `@Gherkin2JUnitOptions(enableCompositeSteps = true)` on the spec's marker class. The skill doesn't turn them on.
-Once they're on, a step already written with `*` in the specs that marker covers runs as a sub-step of the step
-above it.
+Turning them on also makes every step already written with `*`, in the specs that marker covers, a sub-step of the
+step above it. That step's own step code is then no longer called, so whatever it did, such as a check, stops
+happening.
 
 ## Project guidelines
 

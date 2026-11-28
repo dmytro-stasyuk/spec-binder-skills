@@ -113,7 +113,7 @@ publish the change as [section 6](#6-as-a-review-finding-with---as-review-findin
 Remove each moved Example with the blank line before it, so the parts left are separated by one blank line as
 before, and write the new Rule where section 2 places it. Make the change as
 [changing-a-spec-file.md](../review-spec/references/changing-a-spec-file.md) says: in the IDE's editor when you
-can, every place in one call, so the Rules and Examples the author folded stay folded. The spec's step methods
+can, so the Rules and Examples the author folded stay folded. The spec's step methods
 stay where they are, since its steps are unchanged. The generated test classes and methods are named by position
 (`Rule_2`, `rule_2_scenario_1`), so the new Rule renumbers every Rule after it, and each moved Example renumbers
 the Examples after it in its Rule.
@@ -124,11 +124,11 @@ Only for Java projects with JUnit 5 tests. Otherwise say the run is the author's
 [java-wiring.md](../automate-spec/references/java-wiring.md) says how a spec's test class is found and how to
 build and run it; read it first. If the spec has no test class yet, it isn't wired: say so and skip the run.
 
-1. **Before writing the file**, rebuild and run the spec's test class, and note which Examples pass, by their
-   titles, with their Rule's title where an Example's title repeats: the test methods are named by position, and
-   the move renumbers them. Match each Example to its result after the move by where you moved it, since a
-   narrowed Rule title changes too.
-2. **After writing it**, rebuild and run the test class again.
+1. **Before writing the file**, rebuild with `clean` and run the spec's test class, and note which Examples pass,
+   each row of an outline's Examples table on its own, by their titles, with their Rule's title where an Example's
+   title repeats: the test methods are named by position, and the move renumbers them. Match each Example to its
+   result after the move by where you moved it, since a narrowed Rule title changes too.
+2. **After writing it**, rebuild with `clean` and run the test class again.
 3. **An Example that passed before and fails now** most likely lost a `Background:` step it relied on. Put the
    step back in its Rule's `Background:`, and run again until those Examples pass. Name every step you put back in
    the report, and drop it from the list of removed steps. If no removed step explains a failure, name the

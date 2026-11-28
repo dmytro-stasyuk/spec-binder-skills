@@ -19,13 +19,20 @@ Given the cart holds "2" of "Notebook"
 
 - Composite steps work in Scenarios, Scenario Outlines and Backgrounds. A sub-step can't have sub-steps of its own.
 - The generated class gets a **composite method** for the parent step, which runs its sub-steps. It needs no
-  implementation.
+  implementation. A parent may state no values at all. SpecBinder names a data table's type after the last word of
+  its step, and the tables of steps ending in the same word share one type holding all their columns, which does no
+  harm: word the parent as it reads best.
 - A use of the parent's wording without sub-steps is an ordinary step. Its step method is an overload of the
   composite method, and neither calls the other.
 - Each sub-step gets the step method it would get written as a step of its own. The keyword is dropped from the
   method's name, and a reference stands where the value was, so `* search the catalogue for "<$p2>"` calls the same
-  `searchTheCatalogueFor$p1` as `When search the catalogue for "Notebook"`. A value keeps the type it has on the
-  parent step: `"2"` reaches the sub-step as an `Integer`.
+  `searchTheCatalogueFor$p1` as `When search the catalogue for "Notebook"`. A value reaches the sub-step in the type
+  its step method takes, typed across the step's uses in the spec file: `"2"` as an `Integer`, or as a `String`
+  where another use of that step has text, such as a name. SpecBinder 2026.52.0 and earlier type it from the
+  parent's own text instead, so a parent's `"3"` doesn't compile against a step method that takes a `String`. A
+  number placed inside a longer text or a doc string goes in as Java prints it, so one written another way changes
+  there: `1.50e3` becomes `1500.0` and `+5` becomes `5`, and in SpecBinder 2026.52.0 and earlier `10.50` becomes
+  `10.5` too. `extract-composite-step` checks for both and puts such a parent back.
 - A parent step takes at most five values, its data table or doc string counting as one. A reference that matches
   nothing fails the build, listing the references there are.
 
@@ -34,38 +41,57 @@ A sub-step refers to its parent step's values like this:
 | In a sub-step | Stands for |
 |---|---|
 | `"<$p1>"` … `"<$p5>"` | the parent step's first to fifth quoted value |
-| `"ORD-<$p1>"` | a value made of the parent's value and other text |
+| `"ORD-<$p1>"`, `"<$p1>/<$p2>"` | a value made of one or more of the parent's values and other text |
 | `"<$name>"`, `"<$name[2]>"` | the `name` cell of the parent's data table: of its only data row, or of data row 2, counting from 1 below the header row. In a vertical table: the value next to `name`, in its only value column or in value column 2, counting from 1 after the name column |
 | `"<$dataTable>"` at the end of the text | the parent's whole data table, taken as the sub-step's own |
 | `"<$docString>"` at the end of the text | the parent's doc string, taken as the sub-step's own |
 
 In a step's text a reference is written in double quotes; outside them it is plain text. In a sub-step's own data
 table, a reference fills a cell or part of one, without quotes (`| qty | <$p2> |`, `| ORD-<$p1> |`), but never a
-header cell or a vertical table's name cell.
+header cell or a vertical table's name cell. In a sub-step's own doc string, a reference is written without quotes
+too, anywhere in its text: `{"low": "<$p1>"}`, where the quotes are the JSON's.
 
 ## Which steps go under one parent
 
 A step is **imperative** when it says how the system is driven or inspected rather than what is true in business
 terms, through whatever interface: a screen (clicking, typing into a field, opening a page, what a page shows), an
-HTTP request or response, a command line, a database row, a queue message, a file. A check in the project's review
-guidelines that flags such steps refines this: follow its checks and guidance where it says more. In the starter
-guidelines these are `declarative-steps`, for a procedure walked through step by step, and `implementation-detail`,
-for UI mechanics or a technical mechanism in a step.
+HTTP request or response, a command line, a database row, a queue message, a file, a protocol message such as a CAN
+frame or a FIX message, a device such as a barcode scanner, or a simulator, test harness or clock the test drives.
+A step that drives a simulator, harness or clock, such as `advance the simulation by "30" s`, is imperative even
+alone, and goes under a parent such as `When "30" seconds pass`; one that states the date or time as a fact, such
+as `Given today is "2026-11-23"`, isn't. A check in the project's review guidelines that flags such steps refines
+this: follow its checks and guidance where it says more. In the starter guidelines these are
+`declarative-steps`, for a procedure walked through step by step, and `implementation-detail`, for UI mechanics or
+a technical mechanism in a step.
 
 A step is imperative too when it is one of several moves that together make up one action, even when its words are
 business words: `confirm the delivery address` and `pay with the saved card` are moves of a checkout. Such a move is
 usually written as an instruction to whoever runs the Example, verb first or with "I": `open the cart`, `I confirm
 the order`. The fact is the action the moves make up (`the customer checks out`), not each move. A business-worded
-step that stands alone, such as the only `When` of an Example, states a fact.
+`When` that stands alone, such as the only `When` of an Example, states a fact, even when it is written as an
+instruction, such as `When lend these books:`. A `Given` written as an instruction
+is always a move, even alone: `Given add the products to the cart:` is how the fact `the cart holds:` is set up, so
+it goes under that parent, with any check after it that only confirms it worked. An outcome stated in business terms
+stays, even when it is seen through a channel: `Then the confirmation email should read:`.
 
 Put imperative steps under one parent step per business fact:
 
 - **One fact.** A group is a run of steps next to each other that together set up one fact, carry out one action, or
   check one outcome: "Alice is signed in", "the customer checks out", "the order is placed". A run that does two
-  becomes two groups. A single imperative step can be a group of its own.
+  becomes two groups. One form filled in, one request sent or one record set up is never split, and the steps that
+  bring one thing into the state the Examples rely on, such as listing a stock and opening its trading, are one
+  fact, unless an Example of the spec has the one without the other. Several checks of one outcome are one; records that could each be there or not on their own, such as two orders, are a fact each,
+  each parent stating what tells its record apart, unless the Example is about how many there are: then one parent
+  states them all (`Given the member has "Emma", "Ulysses" and "Middlemarch" on loan`). Checks are of one outcome
+  when one phrase of the Example's title, its Rule, or the spec's title or description names them all, such as
+  "rests on the book" for no trade made and the order on the book; checks the spec names apart, such as "matches …
+  and reports each trade", are an outcome each. When the spec names neither, checks of one record, such as a count
+  of rows and the row, are one outcome. A step that only sets up what the records live in, such as the map a
+  simulator loads, goes with the first fact that needs it. A single imperative step can be a group of its own.
 - **One role.** A group never crosses from `Given` to `When`, or from `When` to `Then`. A check that only confirms an
   action worked, such as `And I should see "Welcome, Alice"` after signing in, stays in that action's group: it is
-  part of how the action is done. Imperative checks in the `Then` part become a `Then` composite step of their own.
+  part of how the action is done. Imperative checks in the `Then` part become `Then` composite steps of their own,
+  one per outcome.
 - **What stays.** Steps that already state a business fact stay as they are, and so do composite steps and their
   sub-steps. A group stops at them.
 
@@ -83,7 +109,10 @@ make sure of it.
   comments between the steps.
 - A value of it that the parent now states becomes a reference to the parent's value. When the parent states part of
   a value, the rest stays around the reference: `"ORD-<$p1>"`. An Examples placeholder written without quotes
-  (`<code>`) becomes a quoted reference (`"<$p1>"`), which keeps the same step method.
+  (`<code>`) is part of the step's wording, not a value: it stays as it is. Where its Example needs it shown, the
+  parent takes it into its own wording the same way, without quotes:
+  `Given a "box" appears in lane "1" at <position> m`. There
+  it isn't one of the parent's values either: no reference reaches it, and the sub-step gets it as before.
 - A cell of its data table that the parent now states becomes a reference.
 - When its whole data table or doc string moves up to the parent, `"<$dataTable>"` or `"<$docString>"` goes at the
   end of its text, after a space: `* add the products to the cart: "<$dataTable>"`.
@@ -92,24 +121,52 @@ make sure of it.
 
 ### The parent step
 
-- **Where.** In place of the first step it replaces, at its indentation, followed by its sub-steps.
+- **Where.** In place of the first step it replaces, at its indentation. Its data table or doc string, if it has
+  one, goes right under it, indented as the spec indents a step's data table or doc string, and then its sub-steps:
+  below them, it would be the last sub-step's.
 - **Keyword.** The one the first step it replaces is written with: `Given`, `When`, `Then`, `And` or `But`. When that
   step is written with `*`, use the keyword of its role, or `And` after a step of the same role.
-- **Wording.** One business fact, in the spec's own words: those of its story, its Rule titles and its other steps.
-  For a `Given`, what is true (`"alice@example.com" is signed in`); for a `When`, what happens (`the customer checks
-  out`); for a `Then`, the outcome (`the order is placed`). No screens, buttons, fields, endpoints, commands or
-  database tables. A parent with a data table or doc string leads into it, ending with a colon, as part of the fact
-  it states: `Given the cart holds:` over the products and their quantities, `Given the order has the gift note:`
-  over the note. A table that moves up whole keeps its header row, since the sub-step takes it as its own. When this
-  spec or another spec file in its folder has a step stating the same fact, reuse its wording word for word: where it
-  is used without sub-steps, it keeps its own step method. A value has one type across every use of a wording, so
-  when those uses hold a value of another type than the sub-steps take, such as `"A-7"` where they take
-  a number, word the parent another way: the sub-step's method would change type.
-- **Values.** By default, the parent states the values the Example depends on, and no others:
-  - Those a later step, the Example's title, its Rule or the spec relies on, and those that make this Example differ
-    from the others under its Rule, or in the spec when it has no Rules. An Examples placeholder always counts.
-  - Labels stay in the sub-steps: the names of fields, buttons, links, pages, menus, endpoints and columns. So does
-    data the outcome doesn't depend on, such as the password in an Example about something else.
+- **Wording.** One business fact, in the spec's own words: those of its title and story, its Rule and Example
+  titles, and its other steps. When they disagree, or one word names two things, use the one that tells them apart;
+  when they have no word for the fact, use the domain's plain word, without echoing a label, and say so in the
+  report. When it isn't clear what a step does, read its step method. For a `Given`, what is true
+  (`"alice@example.com" is signed in`), for a form filled in but not yet sent what it asks for
+  (`Given the guest wants a room:`), and a target or limit as one (`with a target speed of "100" km/h`), not as the
+  state it aims for; for a `When`, what happens (`the customer checks out`), and the attempt when the action
+  succeeds in some of the places that share it and is refused in others (`the guest asks to book the room`);
+  for a `Then`, the outcome (`the order is placed`, or `the order should be placed` where the spec's checks say
+  "should"). No screens, buttons, fields, endpoints, commands or database tables. A parent with a data table or doc
+  string leads into it, ending with a colon, as part of the fact it states: `Given the cart holds:` over the
+  products and their quantities, `Given the order has the gift note:` over the note. A table that moves up whole
+  keeps its header row, since the sub-step takes it as its own. When this spec or another spec file in its folder
+  has a step in the same role that states the same fact, worded as this bullet asks of a parent, and every value it
+  states would reach a sub-step, reuse its wording word for word: where it is used without sub-steps, it keeps its
+  own step method. A step written as an instruction, such as `When lend these books:`, isn't worded so, even where it
+  stands alone.
+- **Values.** By default, the parent states the values the Example depends on, and no others; in a `Background:`,
+  the values any Example it runs before depends on:
+  - Those another step of the Example or of a Background before it refers to, such as the member a returned book
+    is held for; those its title, its Rule or the spec's title or story relies on; those its outcome follows from,
+    such as how long the car drives on before its speed is checked; and a check's expected values, unless they are
+    labels or the parent's wording says them (`Then no trade is made` over a count of `"0"`, and `the trade` or
+    `one trade` over one of `"1"`). A parent's data table says the count of its rows in the same way, such as `"2"`
+    under `Then the order should make these trades:` with two rows: the count stays in its sub-step, as a row added
+    to the table needs sub-steps of its own too. A value that every Example of the spec shares, such as the one
+    stock all its orders are for, is stated once, where its `Background:` sets it up, even where another step refers
+    to it. Elsewhere a parent names it by what it is there, such as `the book on loan`.
+  - Those that carry what this Example shows that the others under its Rule don't, or the others in the spec when
+    its Rule has no other Example or the spec has no Rules: the password in an Example about a wrong password, but
+    not the email address it signs in with. An Examples placeholder in quotes always counts, even inside a label.
+  - Labels stay in the sub-steps: the names of fields, buttons, links, pages, menus (not the option chosen from
+    one), endpoints, columns, topics, queues and files, the maps a simulator loads and the ids of its models (but
+    not a kind of thing the spec talks about, such as a truck), frame and message ids, protocol codes such as a FIX
+    tag or side, and the texts a screen or a message shows, such as `Loan limit reached`, whose meaning the parent's
+    wording says instead. A value inside such a text is still a value: in `Hold for M-311`, the member moves up and
+    the rest of the text stays around its reference. It moves up only when the parent can't state the outcome
+    without it, as `the book should be held for "M-311"` can't; when it only repeats what the Example has set up,
+    such as the room type in `No Suite is free for every night` after the guest asked for a Suite, it stays in the
+    text, and the parent says the text's meaning: `Then the booking should be refused`. Data the outcome doesn't
+    depend on stays too, such as the password in an Example about something else.
   - Every value the parent states, quoted or in its data table, reaches at least one sub-step through a reference,
     and every sub-step that has it, in its text or in its own table: under `Given the cart holds:`, with Notebook in
     its first row, `* the first cart line should be for "<$product[1]>"`. A sub-step whose text only happens to
@@ -118,31 +175,44 @@ make sure of it.
     in the sub-steps, such as "Alice" where the sub-steps type `alice@example.com`, write it without quotes
     (`Given Alice is signed in`), so that it isn't a value, or state the value the sub-steps have.
   - Copy each value exactly as the sub-steps have it, so it keeps its type: `"2"` stays `"2"`, never `"2.0"`.
-  - **The same steps in several places.** When the same steps (the same step methods, in the same order) go under a
-    parent in more than one of the places given, those places share one parent: worded the same, stating every value
-    that any of their Examples depends on, each place with its own values. An Example about a gift note gets
-    `Given the cart holds "1" of "Backpack"`, because another Example's total depends on the quantity and the
-    product. A place where that wording isn't true of it, such as a failed sign-in among sign-ins, gets a parent of
-    its own.
+  - **The same steps in several places.** When the same steps (worded the same but for their values, in the same
+    order and the same role) go under a parent in more than one of the places given, those places share one parent:
+    worded the same, stating every value that any of their Examples depends on, each place with its own values. An
+    Example about a gift note gets `Given the cart holds "1" of "Backpack"`, because another Example's total
+    depends on the quantity and the product. A place where that wording isn't true of it, such as a failed sign-in
+    among sign-ins, gets a parent of its own. A step's values here are its quoted values, Examples placeholders in
+    quotes included, the rows of its data table below the header, and its doc string's content, but not its
+    labels: `press "Lend"` and `press "Return"` are different steps, and so are two FIX messages whose tags or codes
+    differ, such as a buy and a sell. Keywords don't count: `Given search the catalogue for "Notebook"` and
+    `And search the catalogue for "<product>"` are the same step.
   - With **all parameters** (`extract-composite-step`'s `--move-all-parameters-up`), the parent states every quoted
     value of the steps it replaces, labels included, and takes over every data table and doc string they have.
-- **Data tables, row by row.** The rows of a sub-step's table that the Example depends on move up: as quoted values
-  when there are few, or into the parent's own table. The sub-step keeps its table, with those cells as references
-  to the parent's. The whole table moves up, leaving `"<$dataTable>"` on the sub-step, only when every row matters,
-  or with all parameters. A doc string can't be split: it moves up whole, leaving `"<$docString>"`, when the Example
-  depends on it, and otherwise stays.
+- **Data tables, row by row.** When the Example depends on every row of a sub-step's table, or with all parameters,
+  the whole table moves up, leaving `"<$dataTable>"` on the sub-step. When it depends on only some rows, those rows
+  move up: as quoted values when there are few, or into the parent's own table, and the sub-step keeps its table,
+  with those cells as references to the parent's. A doc string can't be split: it moves up whole, leaving
+  `"<$docString>"`, when the Example depends on all of it, or with all parameters. When it depends on only some of
+  its values, such as the price band in an instrument's JSON, those move up as quoted values, and the doc string
+  stays on its sub-step with references in their place. Otherwise it stays as it is. A check's doc string whose
+  values only repeat what the Example has set up, such as an order book's JSON holding the order and the offers its
+  steps placed, stays as it is on its sub-step, as a screen text does, and the parent says what it shows:
+  `Then the buy order should rest on the book`.
 - **More than five values.** Put every value the parent states in one vertical data table on the parent, in place of
   quoted values, and word the parent to introduce it (`Given Alice has an account with:`). Name each value after
-  what it is, often the label it was typed into, in one word, never `p1` to `p5`; the sub-steps refer to it as
-  `"<$email>"`. Vertical tables need SpecBinder 2026.52.0 or later. With an older SpecBinder, write the table with a
-  header row and one row of values: `"<$email>"` refers to its cells the same way. By default, needing more than
-  five values usually means the steps set up more than one fact: consider two groups first.
+  what it is, often the label it was typed into, in one word or words run together (`emailField`), never `p1` to
+  `p5`; the sub-steps refer to it as `"<$email>"`. Vertical tables need SpecBinder 2026.52.0 or later. With an
+  older SpecBinder, write the table with a header row and one row of values: `"<$email>"` refers to its cells the
+  same way. When the values are those of several records of one kind, such as the trades of one order, write the
+  table with a header row and one row per record instead: `"<$buyer[2]>"` refers to the `buyer` cell of row 2. By
+  default, needing more than five values usually means the steps set up more than one fact: consider two groups
+  first, unless they are the values of one form, request or record.
 - **One table or doc string.** A step has at most one data table or one doc string. When more than one would move up,
   put the rows of those that hold one record each (one row of values, or one value column) together in the parent's
   vertical table under distinct names, each sub-step's table referring to them cell by cell. A doc string, or a
   table of several records, that can't join them stays on its sub-step, as it is.
 
-Before and after, by default:
+Before and after, by default, in an Example whose later steps check the email sent to `alice@example.com`, so the
+parent states the address but not the password:
 
 ```gherkin
 Given I open the "sign-in" page
@@ -180,13 +250,17 @@ Given Alice is signed in with these details:
 Before writing, fill each sub-step's references back in from its parent:
 
 - Each reference takes the value it stands for: `"<$p1>"` the parent's first quoted value, `"<$email>"` its `email`
-  cell, and `"ORD-<$p1>"` becomes `"ORD-"` followed by that value. The references in a sub-step's own data table are
+  cell, and `"ORD-<$p1>"` becomes `"ORD-"` followed by that value. Number the parent's values in the order its text
+  has them, not the order a sub-step takes them: under `Then "BUYER1" buys "100" from "SELLER2"`, a row of buyer,
+  seller and quantity is `"<$p1>", "<$p3>", "<$p2>"`. The references in a sub-step's own data table are
   filled in the same way.
 - A sub-step ending in `"<$dataTable>"` or `"<$docString>"` drops it and takes the parent's data table or doc string
   back under it.
 
-Each sub-step must then read exactly as the step it was, without its keyword, but for an Examples placeholder
-written without quotes, which comes back quoted (`<code>` as `"<code>"`). Every step the parent replaces comes back
-once, in its place, and nothing else in the Example changes. A sub-step that doesn't has a reference to the wrong
+Each sub-step must then read exactly as the step it was, without its keyword. Every step the parent replaces comes
+back once, in its place, and nothing else in the Example changes. A sub-step that doesn't has a reference to the wrong
 value, or a value copied wrong: `search the catalogue for "2"` where the step was
-`search the catalogue for "Notebook"`, or a doc string that has lost a line. Correct it, and check again.
+`search the catalogue for "Notebook"`, or a doc string that has lost a line. Correct it, and check again. Then check
+that each reference stands for the value that was in its place, not one that only equals it: with `2` nights and `2`
+adults, `fill in "Adults"` refers to `"<$adults>"`, never `"<$nights>"`; and that every value the parent states is
+referred to.

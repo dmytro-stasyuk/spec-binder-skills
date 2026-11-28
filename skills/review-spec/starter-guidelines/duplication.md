@@ -48,6 +48,6 @@ Kind: issue
   there gets them after its own steps.
 - Flag (suggestion): three or more Examples under one Rule whose steps are the same but for their values, and whose
   titles only restate those values: they read as one `Scenario Outline` with a row for each. Its fix rewrites the
-  first of them as that outline, titled with what they have in common, with a `<name>` placeholder for each value
-  that varies and an `Examples:` table holding each Example's values as a row, in their order, and removes the
-  others.
+  first of them as that outline, titled with what they have in common, with a placeholder in double quotes,
+  `"<name>"`, for each value that varies (SpecBinder reads one outside quotes as plain step text) and an
+  `Examples:` table holding each Example's values as a row, in their order, and removes the others.

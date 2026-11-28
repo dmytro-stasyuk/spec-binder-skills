@@ -222,8 +222,8 @@ and this project adheres to [Semantic Versioning](https://semver.org).
   but a change takes one Undo per place it touches.
 - When composite steps are on for a spec, a review's fix for steps that walk through a procedure or name interface
   detail, such as a button to click, now puts them under a new step stating the business fact, instead of
-  rewriting them, so applying it keeps the test running. With composite steps off, the finding says
-  `extract-composite-step` can make the change safely.
+  rewriting them, so applying it keeps the test running. With composite steps off, the finding says how to turn
+  them on, so that `extract-composite-step` can make the change safely.
 
 ### Fixed
 
