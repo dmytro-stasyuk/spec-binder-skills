@@ -1,7 +1,7 @@
 ---
 name: automate-spec
 description: Turn a SpecBinder spec file (.specb / .feature) into a runnable JUnit 5 test in a Java project — wire it to the generated test class, write step methods that exercise the production code the way the project's existing specs and tests do, reuse the project's existing steps and helpers, then compile, run and report. On request, also build the feature test-first, one Example at a time, and add the cases the spec doesn't cover to it. Use when asked to automate, wire, implement the steps of, or make runnable a spec, to fix its missing or failing step methods, or to build the feature a spec describes.
-argument-hint: <path to .specb or .feature file> [--only-lines=<lines>] [--implement[=implement-using-subagent,refactor-using-subagent]] [--add-uncovered-cases[=as-gap-review-findings,complete-with-scenario-steps]]
+argument-hint: <path to .specb or .feature file> [--only-lines=<lines>] [--implement[=implement-using-subagent,refactor-using-subagent]] [--add-uncovered-cases[=as-gap-review-findings,complete-with-steps]]
 ---
 
 # Automating a SpecBinder spec
@@ -31,7 +31,9 @@ A request can add these, as flags or in plain words:
   Its values:
   - `as-gap-review-findings`: publish them to the spec's AI Review tab in the IDE as gap findings instead, for the
     author to apply or dismiss;
-  - `complete-with-scenario-steps`: give them full `Given`, `When` and `Then` steps, and wire them.
+  - `complete-with-steps`: give them full `Given`, `When` and `Then` steps, and wire them. With `--implement`,
+    also build the outcome an Example added to the spec proposes where the code now crashes or does something
+    plainly unintended, so that it passes too.
 
 Change production code only when the request has `--implement` or plainly asks you to build the feature as well
 ("and build the feature"). "Implement the steps", "wire it" or "make it runnable" asks for the steps alone.

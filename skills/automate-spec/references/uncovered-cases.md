@@ -50,7 +50,7 @@ SpecBinder makes an Example without steps, or a Rule without Examples, fail as e
 it. Once they add its steps, a review flags the description lines that only retell them, with a fix that removes
 them.
 
-## With steps (`complete-with-scenario-steps`)
+## With steps (`complete-with-steps`)
 
 Each case is a full Example: a title naming the situation and the `Given`, `When` and `Then` it needs, reusing
 the spec's and the project's step phrasings word for word where one fits. A new Rule has a title stating its
@@ -74,8 +74,10 @@ list them in the report by title. Then rebuild, so the generated class includes 
 
 Wire the ones with steps as step 5 of the skill says, then compile and run them. An Example whose `Then` states
 what the system does now should pass; if it doesn't, fix the wiring. An Example with a proposed outcome fails as
-"the system behaves differently from the spec": don't build what it proposes, even with `--implement`. Whether to
-keep that outcome is the author's call.
+"the system behaves differently from the spec". With `--implement`, build what it proposes, as
+[implementing.md](implementing.md#after-the-last-example) says, so that it passes too. Without `--implement`, leave
+it failing: production code changes only with `--implement`. Either way, list it in the report as your proposal:
+whether to keep that outcome is still the author's call.
 
 ## As gap review findings (`as-gap-review-findings`)
 

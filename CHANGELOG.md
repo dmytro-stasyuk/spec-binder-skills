@@ -46,9 +46,12 @@ and this project adheres to [Semantic Versioning](https://semver.org).
   another one refactors the code once it is built, and its changes are thrown out if a test breaks.
 - `automate-spec` lists the cases the spec doesn't cover that it meets in the code. With `--add-uncovered-cases`
   it adds them to the spec, as Examples or Rules with a title and a description of what each involves and what
-  the system does now; as full Examples with `complete-with-scenario-steps`; or as gap findings in the spec's AI
-  Review tab with `as-gap-review-findings`. Only Examples that don't pass yet lead to them: on a spec whose
-  Examples all pass already, `automate-spec` says so and changes nothing, whatever the options.
+  the system does now; as full Examples with `complete-with-steps`; or as gap findings in the spec's AI
+  Review tab with `as-gap-review-findings`. Where the system crashes or does something plainly unintended, a full
+  Example proposes a better outcome instead, and with `--implement` the agent builds it once the Example is in the
+  spec, so that it passes too; the report marks it as a proposal for you to keep or change. Only Examples that
+  don't pass yet lead to them: on a spec whose Examples all pass already, `automate-spec` says so and changes
+  nothing, whatever the options.
 - `automate-spec` can work on part of a spec: the Examples and Rules that the lines `--only-lines` gives are on,
   or those named in the request. With SpecBinder IntelliJ plugin 2026.21.0 or later, the Automate This Spec button on
   the spec's toolbar sends the lines selected in the editor, and its menu sets the options above.

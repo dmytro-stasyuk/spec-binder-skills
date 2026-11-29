@@ -139,7 +139,9 @@ file and cursor position from the IDE.
 - `--add-uncovered-cases` adds the cases the spec doesn't cover, met in the code, to the spec as Examples or Rules
   with a title and a description of what each involves and what the system does now, for you to write or delete.
   Only Examples that don't pass yet lead to them, so a spec that passes already gets none. Its values:
-  - `complete-with-scenario-steps`: full Examples instead, whose `Then` states what the system does now;
+  - `complete-with-steps`: full Examples instead, whose `Then` states what the system does now. Where
+    that is a crash or plainly unintended, the `Then` proposes a better outcome, and with `--implement` the agent
+    builds it once the Example is in the spec, so that it passes too;
   - `as-gap-review-findings`: gap findings in the spec's AI Review tab instead, to apply or dismiss.
 - `--only-lines=12-30` works only on the Examples and Rules those lines are on, such as the lines selected in the
   editor.

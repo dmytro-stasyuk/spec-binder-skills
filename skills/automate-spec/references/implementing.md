@@ -64,18 +64,22 @@ run.
 1. **Add the uncovered cases to the spec** and wire the ones with steps, with `--add-uncovered-cases` and
    without `as-gap-review-findings`, as [uncovered-cases.md](uncovered-cases.md) says. Examples that state what
    the code does now then guard the refactoring.
-2. **Refactor**, with `refactor-using-subagent` (see [The refactoring pass](#the-refactoring-pass)).
-3. **Run every test of each module** you or a subagent changed, not only this spec's (see "Compiling and running
+2. **Build the proposed outcomes**, with `complete-with-steps`: each Example added in step 1 whose `Then`
+   proposes an outcome in place of what the code does now goes through [the loop](#the-loop), its steps already
+   written and seen failing, until it passes. It is an Example like the others now: the implementing subagent
+   builds it when there is one, and [When an Example won't pass](#when-an-example-wont-pass) holds for it.
+3. **Refactor**, with `refactor-using-subagent` (see [The refactoring pass](#the-refactoring-pass)).
+4. **Run every test of each module** you or a subagent changed, not only this spec's (see "Compiling and running
    one test class" in [java-wiring.md](java-wiring.md)). Treat a test this run broke as
    [above](#when-the-system-already-behaves-differently), and run the modules' tests again after any fix. The
    unselected Examples of this spec fail as not yet implemented: they aren't broken by this run.
-4. **Publish the uncovered cases** as gap findings, with `as-gap-review-findings`. For cases without steps, check
+5. **Publish the uncovered cases** as gap findings, with `as-gap-review-findings`. For cases without steps, check
    first that each description still says what the code does now, since the refactoring has run.
-5. **Check your own changes**, when no subagent wrote the code: look for
+6. **Check your own changes**, when no subagent wrote the code: look for
    [code that fits only the spec's values](#code-that-fits-only-the-specs-values) and
    [build changes that change how tests run](#build-files), and fix what you find.
-6. **Remove the step methods nothing calls**, as step 8 of the skill says, then run the modules' tests again.
-7. **Report**, as step 10 of the skill and [Reporting](#reporting) say.
+7. **Remove the step methods nothing calls**, as step 8 of the skill says, then run the modules' tests again.
+8. **Report**, as step 10 of the skill and [Reporting](#reporting) say.
 
 ## The refactoring pass
 
@@ -177,6 +181,8 @@ Give it:
 With `--implement`, the report also has:
 
 - what you built, Example by Example, and each existing behaviour you changed to match the spec;
+- each outcome you proposed in an added Example and then built, marked as your proposal for the author to keep
+  or change;
 - each other test that contradicts the spec, left failing, with what it expects and which Example says otherwise;
 - each step you changed after seeing it fail, and why;
 - each change you threw out, from a subagent or a build file;
