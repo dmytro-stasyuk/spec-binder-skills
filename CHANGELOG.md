@@ -147,9 +147,11 @@ and this project adheres to [Semantic Versioning](https://semver.org).
   opens the IDE's Rename dialog on the new name, which renames the spec's test code with it; with an older
   plugin, the finding gives the new name in its message.
 - New `extract-composite-step` skill makes imperative steps declarative in a Java project: the steps you pick, or
-  those it finds in the Examples, Rules or specs you give, go under a new step stating the business fact, as their
-  `*` sub-steps. The test still runs the same steps with the same values, and the same steps elsewhere in the spec
-  get the same new step. It needs composite steps turned on for the spec, and says so.
+  those it finds in the Examples, Rules, specs or folders you give, go under a new step stating the business fact,
+  such as `Given the guest wants a room:`, and the test still runs them with the same values. The same steps
+  elsewhere in the spec get the same new step. With `--verify` it runs the spec's tests before and after, and with
+  `--as-review-finding` it publishes the change as findings in the AI Review tab instead. It needs composite steps
+  turned on for the spec, and SpecBinder 2026.52.0 or later.
 
 ### Changed
 

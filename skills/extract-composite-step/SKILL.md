@@ -106,8 +106,8 @@ With `--step`, or a wording in the request, use that wording. Every quoted value
 one matches no value of the steps it replaces, ask the author, suggesting it without quotes or with the value the
 steps have. Otherwise word it yourself. Across the specs of one run, a fact gets the same wording every time. One
 record of up to five values is stated with quoted values, and several with a table, keeping the same words before
-them: `the cart holds "2" of "Notebook"` and `the cart holds:`, also when two places differ by the steps of one
-record, as a near-match can.
+them but for singular and plural: `the cart holds "2" of "Notebook"` and `the cart holds:`, `the trade should be …`
+and `the trades should be:`, also when two places differ by the steps of one record, as a near-match can.
 
 ## 4. Check what the parent hides
 

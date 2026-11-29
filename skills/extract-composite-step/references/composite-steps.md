@@ -72,7 +72,8 @@ the order`. The fact is the action the moves make up (`the customer checks out`)
 instruction, such as `When lend these books:`. A `Given` written as an instruction
 is always a move, even alone: `Given add the products to the cart:` is how the fact `the cart holds:` is set up, so
 it goes under that parent, with any check after it that only confirms it worked. An outcome stated in business terms
-stays, even when it is seen through a channel: `Then the confirmation email should read:`.
+stays, even when it is seen through a channel: `Then the confirmation email should read:` is about what the guest
+gets. A check on a part of the system, such as `the SMS gateway should have sent:` or a queue, is imperative.
 
 Put imperative steps under one parent step per business fact:
 
@@ -80,14 +81,16 @@ Put imperative steps under one parent step per business fact:
   check one outcome: "Alice is signed in", "the customer checks out", "the order is placed". A run that does two
   becomes two groups. One form filled in, one request sent or one record set up is never split, and the steps that
   bring one thing into the state the Examples rely on, such as listing a stock and opening its trading, are one
-  fact, unless an Example of the spec has the one without the other. Several checks of one outcome are one; records that could each be there or not on their own, such as two orders, are a fact each,
-  each parent stating what tells its record apart, unless the Example is about how many there are: then one parent
-  states them all (`Given the member has "Emma", "Ulysses" and "Middlemarch" on loan`). Checks are of one outcome
+  fact, unless an Example of the spec has the one without the other. Several checks of one outcome are one; records
+  that could each be there or not on their own, such as two orders, are a fact each, each parent stating what tells
+  its record apart, unless the Example is about how many there are: then one parent states them all
+  (`Given the member has "Emma", "Ulysses" and "Middlemarch" on loan`). Steps are of one fact, action or outcome
   when one phrase of the Example's title, its Rule, or the spec's title or description names them all, such as
-  "rests on the book" for no trade made and the order on the book; checks the spec names apart, such as "matches …
-  and reports each trade", are an outcome each. When the spec names neither, checks of one record, such as a count
-  of rows and the row, are one outcome. A step that only sets up what the records live in, such as the map a
-  simulator loads, goes with the first fact that needs it. A single imperative step can be a group of its own.
+  "rests on the book" for no trade made and the order on the book; what the spec names apart is one each, such as
+  "matches … and reports each trade", or the door closing in "texted a code when the locker door closes". When the
+  spec names neither, checks of one record, such as a count of rows and the row, are one outcome. A step that only
+  sets up what the records live in, such as the map a simulator loads, goes with the first fact that needs it. A
+  single imperative step can be a group of its own.
 - **One role.** A group never crosses from `Given` to `When`, or from `When` to `Then`. A check that only confirms an
   action worked, such as `And I should see "Welcome, Alice"` after signing in, stays in that action's group: it is
   part of how the action is done. Imperative checks in the `Then` part become `Then` composite steps of their own,
@@ -147,26 +150,25 @@ make sure of it.
   the values any Example it runs before depends on:
   - Those another step of the Example or of a Background before it refers to, such as the member a returned book
     is held for; those its title, its Rule or the spec's title or story relies on; those its outcome follows from,
-    such as how long the car drives on before its speed is checked; and a check's expected values, unless they are
-    labels or the parent's wording says them (`Then no trade is made` over a count of `"0"`, and `the trade` or
-    `one trade` over one of `"1"`). A parent's data table says the count of its rows in the same way, such as `"2"`
-    under `Then the order should make these trades:` with two rows: the count stays in its sub-step, as a row added
-    to the table needs sub-steps of its own too. A value that every Example of the spec shares, such as the one
-    stock all its orders are for, is stated once, where its `Background:` sets it up, even where another step refers
-    to it. Elsewhere a parent names it by what it is there, such as `the book on loan`.
+    such as how long the car drives on before its speed is checked; and a check's expected values that the parent
+    can't state its outcome without, as `Then the fine should be "0.00"` can't. A value the parent's words already
+    say stays in its sub-step: a count of `"0"` under `Then no trade is made`, of `"1"` under `the trade`, or of
+    `"2"` under a data table of two rows. A value that every Example of the spec shares, such as the one stock all
+    its orders are for, is stated once, where its `Background:` sets it up, even where another step refers to it.
+    Elsewhere a parent names it by what it is there, such as `the book on loan`.
   - Those that carry what this Example shows that the others under its Rule don't, or the others in the spec when
     its Rule has no other Example or the spec has no Rules: the password in an Example about a wrong password, but
     not the email address it signs in with. An Examples placeholder in quotes always counts, even inside a label.
   - Labels stay in the sub-steps: the names of fields, buttons, links, pages, menus (not the option chosen from
     one), endpoints, columns, topics, queues and files, the maps a simulator loads and the ids of its models (but
     not a kind of thing the spec talks about, such as a truck), frame and message ids, protocol codes such as a FIX
-    tag or side, and the texts a screen or a message shows, such as `Loan limit reached`, whose meaning the parent's
-    wording says instead. A value inside such a text is still a value: in `Hold for M-311`, the member moves up and
-    the rest of the text stays around its reference. It moves up only when the parent can't state the outcome
-    without it, as `the book should be held for "M-311"` can't; when it only repeats what the Example has set up,
-    such as the room type in `No Suite is free for every night` after the guest asked for a Suite, it stays in the
-    text, and the parent says the text's meaning: `Then the booking should be refused`. Data the outcome doesn't
-    depend on stays too, such as the password in an Example about something else.
+    tag or side, and the texts a screen, a message or a check's doc string shows, such as `Loan limit reached` or an
+    order book's JSON, whose meaning the parent's wording says instead
+    (`Then the buy order should rest on the book`). A value inside such a text moves up only as a check's expected
+    value does: the member in `Hold for M-311` does (`Then the book should be held for "M-311"`, the rest of the
+    text staying around its reference), but not the room type in `No Suite is free for every night`
+    (`Then the booking should be refused`).
+    Data the outcome doesn't depend on stays too, such as the password in an Example about something else.
   - Every value the parent states, quoted or in its data table, reaches at least one sub-step through a reference,
     and every sub-step that has it, in its text or in its own table: under `Given the cart holds:`, with Notebook in
     its first row, `* the first cart line should be for "<$product[1]>"`. A sub-step whose text only happens to
@@ -190,13 +192,10 @@ make sure of it.
 - **Data tables, row by row.** When the Example depends on every row of a sub-step's table, or with all parameters,
   the whole table moves up, leaving `"<$dataTable>"` on the sub-step. When it depends on only some rows, those rows
   move up: as quoted values when there are few, or into the parent's own table, and the sub-step keeps its table,
-  with those cells as references to the parent's. A doc string can't be split: it moves up whole, leaving
-  `"<$docString>"`, when the Example depends on all of it, or with all parameters. When it depends on only some of
-  its values, such as the price band in an instrument's JSON, those move up as quoted values, and the doc string
-  stays on its sub-step with references in their place. Otherwise it stays as it is. A check's doc string whose
-  values only repeat what the Example has set up, such as an order book's JSON holding the order and the offers its
-  steps placed, stays as it is on its sub-step, as a screen text does, and the parent says what it shows:
-  `Then the buy order should rest on the book`.
+  with those cells as references to the parent's. A doc string a step sends or sets up can't be split: it moves up
+  whole, leaving `"<$docString>"`, when the Example depends on all of it, or with all parameters. When it depends
+  on only some of its values, such as the price band in an instrument's JSON, those move up as quoted values, and
+  the doc string stays on its sub-step with references in their place. Otherwise it stays as it is.
 - **More than five values.** Put every value the parent states in one vertical data table on the parent, in place of
   quoted values, and word the parent to introduce it (`Given Alice has an account with:`). Name each value after
   what it is, often the label it was typed into, in one word or words run together (`emailField`), never `p1` to

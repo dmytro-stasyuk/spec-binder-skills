@@ -66,7 +66,8 @@ In both modes:
   check the `pom.xml` for it.
 - `@Gherkin2JUnitOptions` on a marker or any class above it configures generation and is inherited; a child
   overrides only the options it sets. Options that change the code you write: `shouldBeAbstract`,
-  `dataTableParameterType`, `useStepKeywordInStepMethodName`, `emptyScenarioBehavior`, `emptyRuleBehavior`.
+  `dataTableParameterType`, `useStepKeywordInStepMethodName`, `alwaysUseBigDecimal`, `emptyScenarioBehavior`,
+  `emptyRuleBehavior`.
 
 ## What the generated class contains
 
@@ -114,10 +115,12 @@ Types are inferred from the value: `true`/`false` → `Boolean`, whole numbers �
 decimals → `Double`, a single character → `Character`, anything else → `String`. Two kinds of number keep the
 text they are written with: a whole number with leading zeros, such as `"0042"`, is a `String`, and a decimal
 whose digits after the point end in a zero, such as `"10.60"`, a `BigDecimal` (in SpecBinder 2026.52.0 and
-earlier, the octal number 34 and the `Double` 10.6). A step method written by hand that takes a `Double` for such
-a decimal still gets it. A parameter takes the type that fits its value in every use of the step, and an
-outline's Examples column takes it too: `"1"` in one use and `"1.5"` in another make it a `Double`, `"1.5"` and
-`"10.60"` a `BigDecimal`, and `"1"` and `"Dune"` a `String`.
+earlier, the octal number 34 and the `Double` 10.6). With `alwaysUseBigDecimal = true`, every decimal is a
+`BigDecimal`, `"19.99"` and `"1.5e3"` too, in steps, data tables and Examples tables alike, while whole numbers
+stay `Integer` or `Long`. A step method written by hand that takes a `Double` for such a decimal still gets it. A
+parameter takes the type that fits its value in every use of the step, and an outline's Examples column takes it
+too: `"1"` in one use and `"1.5"` in another make it a `Double` (a `BigDecimal` with `alwaysUseBigDecimal`),
+`"1.5"` and `"10.60"` a `BigDecimal`, and `"1"` and `"Dune"` a `String`.
 
 **Doc string.** A step followed by `"""` gets one extra trailing `String docString` parameter. The text arrives
 verbatim (indentation kept) and ends with a newline. A content type after the opening `"""` (`json`, `svg`, …)
