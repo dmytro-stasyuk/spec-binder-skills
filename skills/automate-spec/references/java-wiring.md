@@ -80,10 +80,9 @@ In both modes:
   inside a Rule's class, taking `TestInfo` or another JUnit parameter only when one of its steps needs it (before
   SpecBinder 2026.52.0, always `TestInfo`). The Ability's runs first, then the Rule's.
 - **Scenario Outline** with `Examples:`: one `@ParameterizedTest` with a `@CsvSource` holding the table. Each
-  `"<placeholder>"` in a step, in double quotes, becomes a step argument, typed as a quoted value is, from every
-  value of its column and the step's other uses. One written outside double quotes is plain step text: a word of
-  the step method's name, whose value doesn't reach the step (in SpecBinder 2026.52.0 and earlier, it became a step
-  argument too).
+  placeholder in a step that names a column, in double quotes (`"<qty>"`) or not (`<qty>`, even touching other
+  text, as in `<qty>kg`), becomes a step argument, typed as a quoted value is, from every value of its column and
+  the step's other uses. A `<word>` naming no column is plain step text.
 - **Empty Example or Rule** (title only): a test that fails (`emptyScenarioBehavior` /
   `emptyRuleBehavior`: `FAIL` by default, or `ABORT`, or `COMPILATION_ERROR`), tagged `new`.
 - **Tags**: `@Tag` on the class, Rule class or test method.
@@ -106,11 +105,12 @@ are on, gets a `protected` composite method instead, which runs its sub-steps an
   letter and the rest of it in lower case (`the JSON report` → `theJsonReport`).
 - Characters that can't be in a Java identifier are dropped. Inside a word, punctuation other than an
   apostrophe starts a new capital (`signed-in` → `SignedIn`, `user's` → `Users`).
-- Each `"quoted value"`, an outline's `"<placeholder>"` included, is replaced by `$p1`, `$p2`, … in place:
-  `I see the "Free shipping" banner` → `iSeeThe$p1Banner`. A placeholder written without quotes is a word of the
-  name like the rest of the text: `the fine should be <fine>` → `theFineShouldBeFine`.
+- Each `"quoted value"`, an outline's `"<placeholder>"` included, and each outline placeholder written without
+  quotes is replaced by `$p1`, `$p2`, … in place, numbered left to right: `I see the "Free shipping" banner` →
+  `iSeeThe$p1Banner`, `I add <qty> items of "<product>"` → `iAdd$p1ItemsOf$p2`. SpecBinder 2026.52.0 and earlier
+  number the placeholders without quotes after the quoted values: `iAdd$p2ItemsOf$p1`.
 
-**Parameters.** One per quoted value, in order, named `p1`, `p2`, … (you may rename them in your override).
+**Parameters.** One per value, in the order of their numbers, named `p1`, `p2`, … (you may rename them).
 Types are inferred from the value: `true`/`false` → `Boolean`, whole numbers → `Integer` (`Long` if too large),
 decimals → `Double`, a single character → `Character`, anything else → `String`. Two kinds of number keep the
 text they are written with: a whole number with leading zeros, such as `"0042"`, is a `String`, and a decimal

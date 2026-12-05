@@ -7,4 +7,4 @@ Kind: issue
 - Flag: `Then` steps that assert internal state the user can't see (database rows, fields, logs, method calls),
   instead of an observable outcome.
 - Flag: a user story (`As a / I want / So that`) whose role is not a real user or stakeholder.
-- Flag (suggestion): a user story whose benefit just repeats the capability.
+- Flag (polish): a user story whose benefit just repeats the capability.

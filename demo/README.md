@@ -2,8 +2,8 @@
 
 A small shop project for trying the `review-spec` skill. Its cart spec,
 `src/test/java/com/example/shop/cart/ShoppingCart.specb`, is written with a deliberate flaw for each kind of
-finding, so one review shows all eight: blocker, issue, split, gap, suggestion, polish, question and praise. The
-checkout spec beside it is there for the question finding to point at. The screenshots and the screencast in the
+finding, so one review shows all six: issue, split, gap, polish, question and praise. The checkout spec beside it
+is there for the question finding to point at. The screenshots and the screencast in the
 plugin's README were taken from this project.
 
 ## Try it

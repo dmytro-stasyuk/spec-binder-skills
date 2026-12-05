@@ -1,6 +1,6 @@
 ## `title` — titles name the situation
 
-Kind: suggestion
+Kind: polish
 
 - Flag: an Example or Scenario title that restates the outcome the Rule already states, or names the action
   instead of the context or input that makes the case distinct ("with an expired card", "when the cart is
@@ -11,9 +11,9 @@ Kind: suggestion
   near-identical titles or ones that differ only by "valid" and "invalid".
 - Flag: a Rule title that is a label or a topic ("pricing", "discount handling") rather than a statement, with a
   subject and a verb, of what holds ("the cart totals the price of what it holds").
-- Flag (polish): sibling Example titles under one Rule phrased in different shapes ("with an expired card", "card
-  blocked", "when the CVV is wrong"), so they don't read as a set.
-- Flag (blocker): a title that no longer matches what the steps do.
+- Flag: sibling Example titles under one Rule phrased in different shapes ("with an expired card", "card blocked",
+  "when the CVV is wrong"), so they don't read as a set.
+- Flag (issue): a title that no longer matches what the steps do.
 - Flag: a Feature or Ability title that names a component or screen rather than a capability.
 - Flag: a spec file whose name doesn't say what the spec is about, naming something else (`Checkout.specb` for a
   spec about refunding an order) or nothing in particular (`NewSpec.specb`). The fix renames it after the

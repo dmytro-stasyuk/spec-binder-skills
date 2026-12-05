@@ -29,25 +29,24 @@ Kind: issue
 - A fix changes only this spec, so a fix about another spec file leaves the repetition there. Its message names
   the other answer too: keeping it here and taking it out of the other spec instead. When the whole aspect is
   covered there, report that, not its Rules and Examples one by one.
-- Flag (suggestion): Rule description lines that say again what the Rule's title states, retell what its Examples
-  show, or add nothing a reader needs, such as a reason the title already makes plain: they only add to what the
-  reader has to read. Lines that add what neither the title nor the Examples carry, such as what a term means, a
-  reason that isn't obvious or a pointer to another spec, stay. Its fix removes the other lines, and the whole
-  description when none stay.
-- Flag (suggestion): Example description lines that only retell what its steps show, as a description written
-  before the steps does once they are added. Lines that add what neither the title nor the steps carry stay. Its
-  fix removes the other lines, and the whole description when none stay.
-- Flag (suggestion): a `Then` that checks an outcome other Examples of the spec already show, under the Rule
-  whose criterion it is: it repeats them and blurs what this Example is about. Its fix removes it, turning the
-  `And` that follows into a `Then` when it was the first.
-- Flag (suggestion): the same `Given` steps repeated word for word at the start of every Example, where a
-  `Background:` at Ability or Rule level would hold them once. A step whose value varies between Examples, or that
-  is the condition the Rule is about, stays inline. Its fix removes those steps from each Example, turning the
-  `And` that then starts it into a `Given`, and puts them in a `Background:` after the description of the Rule
-  whose Examples repeat them, or of the Ability when every Example of the spec does. A `Background:` already
-  there gets them after its own steps.
-- Flag (suggestion): three or more Examples under one Rule whose steps are the same but for their values, and whose
-  titles only restate those values: they read as one `Scenario Outline` with a row for each. Its fix rewrites the
-  first of them as that outline, titled with what they have in common, with a `<name>` placeholder for each value
-  that varies and an `Examples:` table holding each Example's values as a row, in their order, and removes the
-  others.
+- Flag (polish): Rule description lines that say again what the Rule's title states, retell what its Examples show, or
+  add nothing a reader needs, such as a reason the title already makes plain: they only add to what the reader has to
+  read. Lines that add what neither the title nor the Examples carry, such as what a term means, a reason that isn't
+  obvious or a pointer to another spec, stay. Its fix removes the other lines, and the whole description when none
+  stay.
+- Flag (polish): Example description lines that only retell what its steps show, as a description written before the
+  steps does once they are added. Lines that add what neither the title nor the steps carry stay. Its fix removes the
+  other lines, and the whole description when none stay.
+- Flag (polish): a `Then` that checks an outcome other Examples of the spec already show, under the Rule whose
+  criterion it is: it repeats them and blurs what this Example is about. Its fix removes it, turning the `And` that
+  follows into a `Then` when it was the first.
+- Flag (polish): the same `Given` steps repeated word for word at the start of every Example, where a `Background:` at
+  Ability or Rule level would hold them once. A step whose value varies between Examples, or that is the condition the
+  Rule is about, stays inline. Its fix removes those steps from each Example, turning the `And` that then starts it
+  into a `Given`, and puts them in a `Background:` after the description of the Rule whose Examples repeat them, or of
+  the Ability when every Example of the spec does. A `Background:` already there gets them after its own steps.
+- Flag (polish): three or more Examples under one Rule whose steps are the same but for their values, and whose titles
+  only restate those values: they read as one `Scenario Outline` with a row for each. Its fix rewrites the first of
+  them as that outline, titled with what they have in common, with a placeholder in double quotes, `"<name>"`, for
+  each value that varies (SpecBinder reads one outside quotes as plain step text) and an `Examples:` table holding
+  each Example's values as a row, in their order, and removes the others.

@@ -102,12 +102,13 @@ Two places given can differ by one step, as section 5's near-matches do. Then on
 whose steps fewer places have, or, when as many places have each, the one with the step more. Give it the parent
 section 5 would offer for it. Near-matches with the same steps as each other get the same parent.
 
-With `--step`, or a wording in the request, use that wording. Every quoted value in it must reach a sub-step: when
-one matches no value of the steps it replaces, ask the author, suggesting it without quotes or with the value the
-steps have. Otherwise word it yourself. Across the specs of one run, a fact gets the same wording every time. One
-record of up to five values is stated with quoted values, and several with a table, keeping the same words before
-them but for singular and plural: `the cart holds "2" of "Notebook"` and `the cart holds:`, `the trade should be …`
-and `the trades should be:`, also when two places differ by the steps of one record, as a near-match can.
+With `--step`, or a wording in the request, use that wording. Every value in it, as composite-steps.md counts them,
+must reach a sub-step: when one matches no value of the steps it replaces, ask the author, suggesting it without
+quotes or with the value the steps have. Otherwise word it yourself. Across the specs of one run, a fact gets the
+same wording every time. One record of up to five values is stated with quoted values, and several with a table,
+keeping the same words before them but for singular and plural: `the cart holds "2" of "Notebook"` and
+`the cart holds:`, `the trade should be …` and `the trades should be:`, also when two places differ by the steps of
+one record, as a near-match can.
 
 ## 4. Check what the parent hides
 
@@ -127,7 +128,7 @@ and name it in the report with the reason, when:
 - read with its sub-steps folded away, as section 4 says, its Example would no longer say everything its title and
   its Rule are about, or would hide a value it depends on: the password in an Example about a wrong password, or
   `pay with the saved card` in "Paying with the saved card skips the card form";
-- the parent's wording outside quotes isn't true of it, such as `Alice is signed in` where Bob signs in.
+- the parent's wording outside its values isn't true of it, such as `Alice is signed in` where Bob signs in.
 
 Name the near-matches in the rest of the spec too, without changing them: places in the same role that share at
 least two of the steps and have one step more or one fewer, anywhere among them, when that step is one that would
@@ -207,8 +208,8 @@ needs the SpecBinder plugin's tools on the IDE's MCP server (`specbinder_get_rev
 Without them, write the change to the file instead, and say so.
 
 1. **Check the reviews.** Call `specbinder_get_review_scope` and `specbinder_get_spec_review` for each spec.
-   Publishing replaces a spec's current review. If `suggestion` is among the kinds to skip for a spec, or it still
-   has open findings, ask the author once for the whole run, saying which specs and what. They can tick `suggestion`
+   Publishing replaces a spec's current review. If `polish` is among the kinds to skip for a spec, or it still
+   has open findings, ask the author once for the whole run, saying which specs and what. They can tick `polish`
    in the IDE, or let these findings replace the open ones, or both, and you publish; or you write the change to the
    files instead.
 2. **Read each spec** through the IDE's file tool, not from disk: the findings name lines as the editor has them.
@@ -229,7 +230,7 @@ Without them, write the change to the file instead, and say so.
    `review-spec` builds a finding whose fix rewrites whole lines: see step 5 of its
    [SKILL.md](../review-spec/SKILL.md), and write each message as its "Writing for the author" says. Give each:
    - `line` and `quote`: the first line of the first step its fix replaces, and that step's text;
-   - `kind` `suggestion`, `category` `extract-composite-step`, and no `check`, since no guideline raised it;
+   - `kind` `polish`, `category` `extract-composite-step`, and no `check`, since no guideline raised it;
    - a fix of whole-lines edits, one per parent step, each replacing the steps that parent replaces with the parent
      and its sub-steps, as section 6 says. The edits must not overlap;
    - a message saying which steps walk through how the system is used and the fact they set up, carry out or check,

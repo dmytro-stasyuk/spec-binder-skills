@@ -1,7 +1,8 @@
 # Composite steps
 
 How SpecBinder's composite steps work, and how to put imperative steps under a new composite step without changing
-what the test does. Shared by `extract-composite-step` and `review-spec`.
+what the test does. Shared by `extract-composite-step` and `review-spec`. Where SpecBinder versions differ, go by the
+version of `dev.specbinder:annotation-processor` the project builds with.
 
 ## What a composite step is
 
@@ -40,16 +41,17 @@ A sub-step refers to its parent step's values like this:
 
 | In a sub-step | Stands for |
 |---|---|
-| `"<$p1>"` … `"<$p5>"` | the parent step's first to fifth quoted value |
+| `"<$p1>"` … `"<$p5>"` | the parent step's first to fifth value, numbered in the order its text has them: its quoted values and, in SpecBinder 2026.53.0 and later, its Examples placeholders written without quotes, such as `<qty>` |
 | `"ORD-<$p1>"`, `"<$p1>/<$p2>"` | a value made of one or more of the parent's values and other text |
-| `"<$name>"`, `"<$name[2]>"` | the `name` cell of the parent's data table: of its only data row, or of data row 2, counting from 1 below the header row. In a vertical table: the value next to `name`, in its only value column or in value column 2, counting from 1 after the name column |
+| `"<$name>"`, `"<$name[1]>"` | the `name` cell of the parent's data table: of its only data row, or of the data row at index 1, the second, counting from 0 below the header row. In a vertical table: the value next to `name`, in its only value column or in the value column at index 1, counting from 0 after the name column. SpecBinder 2026.52.0 and earlier count both from 1, so the second is `"<$name[2]>"` there |
 | `"<$dataTable>"` at the end of the text | the parent's whole data table, taken as the sub-step's own |
 | `"<$docString>"` at the end of the text | the parent's doc string, taken as the sub-step's own |
 
-In a step's text a reference is written in double quotes; outside them it is plain text. In a sub-step's own data
-table, a reference fills a cell or part of one, without quotes (`| qty | <$p2> |`, `| ORD-<$p1> |`), but never a
-header cell or a vertical table's name cell. In a sub-step's own doc string, a reference is written without quotes
-too, anywhere in its text: `{"low": "<$p1>"}`, where the quotes are the JSON's.
+In a step's text a reference is written in double quotes. In SpecBinder 2026.53.0 and later it can stand outside them
+too, even touching other text, as in `<$p1>kg`; in 2026.52.0 and earlier, one outside them is plain text. In a
+sub-step's own data table, a reference fills a cell or part of one, without quotes (`| qty | <$p2> |`,
+`| ORD-<$p1> |`), but never a header cell or a vertical table's name cell. In a sub-step's own doc string, a
+reference is written without quotes too, anywhere in its text: `{"low": "<$p1>"}`, where the quotes are the JSON's.
 
 ## Which steps go under one parent
 
@@ -111,11 +113,12 @@ make sure of it.
   else about it changes: not its wording, nor its place among the others, its own data table or doc string, or the
   comments between the steps.
 - A value of it that the parent now states becomes a reference to the parent's value. When the parent states part of
-  a value, the rest stays around the reference: `"ORD-<$p1>"`. An Examples placeholder written without quotes
-  (`<code>`) is part of the step's wording, not a value: it stays as it is. Where its Example needs it shown, the
-  parent takes it into its own wording the same way, without quotes:
-  `Given a "box" appears in lane "1" at <position> m`. There
-  it isn't one of the parent's values either: no reference reaches it, and the sub-step gets it as before.
+  a value, the rest stays around the reference: `"ORD-<$p1>"`. Where its Example needs an Examples placeholder
+  written without quotes (`<position>`) shown, the parent states it the same way, without quotes:
+  `Given a "box" appears in lane "1" at <position> m`. In SpecBinder 2026.53.0 and later it is a value there, the
+  parent's third, and the sub-step refers to it without quotes too, as it was written: `* the box is at <$p3> m`.
+  In 2026.52.0 and earlier it is part of the parent's wording, not one of its values: no reference reaches it, and
+  it stays as it is in the sub-step, which gets it as before.
 - A cell of its data table that the parent now states becomes a reference.
 - When its whole data table or doc string moves up to the parent, `"<$dataTable>"` or `"<$docString>"` goes at the
   end of its text, after a space: `* add the products to the cart: "<$dataTable>"`.
@@ -158,7 +161,8 @@ make sure of it.
     Elsewhere a parent names it by what it is there, such as `the book on loan`.
   - Those that carry what this Example shows that the others under its Rule don't, or the others in the spec when
     its Rule has no other Example or the spec has no Rules: the password in an Example about a wrong password, but
-    not the email address it signs in with. An Examples placeholder in quotes always counts, even inside a label.
+    not the email address it signs in with. An Examples placeholder always counts, even inside a label: one in
+    quotes, and in SpecBinder 2026.53.0 and later one without them too.
   - Labels stay in the sub-steps: the names of fields, buttons, links, pages, menus (not the option chosen from
     one), endpoints, columns, topics, queues and files, the maps a simulator loads and the ids of its models (but
     not a kind of thing the spec talks about, such as a truck), frame and message ids, protocol codes such as a FIX
@@ -171,8 +175,9 @@ make sure of it.
     Data the outcome doesn't depend on stays too, such as the password in an Example about something else.
   - Every value the parent states, quoted or in its data table, reaches at least one sub-step through a reference,
     and every sub-step that has it, in its text or in its own table: under `Given the cart holds:`, with Notebook in
-    its first row, `* the first cart line should be for "<$product[1]>"`. A sub-step whose text only happens to
-    match a value, such as a page number `"2"` next to a quantity of 2, keeps its own. Never state a value that no
+    its first row, `* the first cart line should be for "<$product[0]>"` (`[1]` in SpecBinder 2026.52.0 and
+    earlier). A sub-step whose text only happens to match a value, such as a page number `"2"` next to a quantity
+    of 2, keeps its own. Never state a value that no
     sub-step receives: changing it would change nothing the test does. When the fact's subject has no matching value
     in the sub-steps, such as "Alice" where the sub-steps type `alice@example.com`, write it without quotes
     (`Given Alice is signed in`), so that it isn't a value, or state the value the sub-steps have.
@@ -183,9 +188,10 @@ make sure of it.
     Example about a gift note gets `Given the cart holds "1" of "Backpack"`, because another Example's total
     depends on the quantity and the product. A place where that wording isn't true of it, such as a failed sign-in
     among sign-ins, gets a parent of its own. A step's values here are its quoted values, Examples placeholders in
-    quotes included, the rows of its data table below the header, and its doc string's content, but not its
-    labels: `press "Lend"` and `press "Return"` are different steps, and so are two FIX messages whose tags or codes
-    differ, such as a buy and a sell. Keywords don't count: `Given search the catalogue for "Notebook"` and
+    quotes included, its Examples placeholders without quotes in SpecBinder 2026.53.0 and later, the rows of its
+    data table below the header, and its doc string's content, but not its labels: `press "Lend"` and
+    `press "Return"` are different steps, and so are two FIX messages whose tags or codes differ, such as a buy and a
+    sell. Keywords don't count: `Given search the catalogue for "Notebook"` and
     `And search the catalogue for "<product>"` are the same step.
   - With **all parameters** (`extract-composite-step`'s `--move-all-parameters-up`), the parent states every quoted
     value of the steps it replaces, labels included, and takes over every data table and doc string they have.
@@ -202,9 +208,10 @@ make sure of it.
   `p5`; the sub-steps refer to it as `"<$email>"`. Vertical tables need SpecBinder 2026.52.0 or later. With an
   older SpecBinder, write the table with a header row and one row of values: `"<$email>"` refers to its cells the
   same way. When the values are those of several records of one kind, such as the trades of one order, write the
-  table with a header row and one row per record instead: `"<$buyer[2]>"` refers to the `buyer` cell of row 2. By
-  default, needing more than five values usually means the steps set up more than one fact: consider two groups
-  first, unless they are the values of one form, request or record.
+  table with a header row and one row per record instead: `"<$buyer[1]>"` refers to the `buyer` cell of the second
+  row (`"<$buyer[2]>"` in SpecBinder 2026.52.0 and earlier). By default, needing more than five values usually
+  means the steps set up more than one fact: consider two groups first, unless they are the values of one form,
+  request or record.
 - **One table or doc string.** A step has at most one data table or one doc string. When more than one would move up,
   put the rows of those that hold one record each (one row of values, or one value column) together in the parent's
   vertical table under distinct names, each sub-step's table referring to them cell by cell. A doc string, or a
@@ -248,11 +255,13 @@ Given Alice is signed in with these details:
 
 Before writing, fill each sub-step's references back in from its parent:
 
-- Each reference takes the value it stands for: `"<$p1>"` the parent's first quoted value, `"<$email>"` its `email`
-  cell, and `"ORD-<$p1>"` becomes `"ORD-"` followed by that value. Number the parent's values in the order its text
-  has them, not the order a sub-step takes them: under `Then "BUYER1" buys "100" from "SELLER2"`, a row of buyer,
-  seller and quantity is `"<$p1>", "<$p3>", "<$p2>"`. The references in a sub-step's own data table are
-  filled in the same way.
+- Each reference takes the value it stands for: `"<$p1>"` the parent's first value, `<$p3>` without quotes its
+  third as the parent writes it (`<position>`), `"<$email>"` its `email` cell, `"<$product[0]>"` the `product`
+  cell of the row its index picks, counted as the table above says for the project's SpecBinder, and
+  `"ORD-<$p1>"` becomes `"ORD-"` followed by that value. Number the parent's values in the order its text has
+  them, not the order a sub-step takes them: under `Then "BUYER1" buys "100" from "SELLER2"`, a row of buyer,
+  seller and quantity is `"<$p1>", "<$p3>", "<$p2>"`. The references in a sub-step's own data table are filled in
+  the same way.
 - A sub-step ending in `"<$dataTable>"` or `"<$docString>"` drops it and takes the parent's data table or doc string
   back under it.
 

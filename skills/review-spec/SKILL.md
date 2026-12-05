@@ -71,7 +71,7 @@ Don't fall back to reviewing in the chat without the tools, unless the author as
    then reconnect the server (or restart the session) and ask for the review again.
 
    Otherwise it answers `Report: …` and `Skip: …`. The kinds after `Report:` are **the kinds to report**. If the
-   author named kinds in their request ("blockers and issues only"), those are the kinds to report instead, for
+   author named kinds in their request ("issues and gaps only"), those are the kinds to report instead, for
    this review only; say so. If it says every kind is unticked, tell the author and stop.
 
    With `--only-lines=<lines>`, such as `--only-lines=7` or `--only-lines=12-30` (several lines or ranges are
@@ -80,12 +80,15 @@ Don't fall back to reviewing in the chat without the tools, unless the author as
    - the Example it is on, an Example's lines running from the tags just above its keyword line to its last line;
    - the whole Rule, when it is one of the Rule's own lines before its first Example: its title, description or
      Background;
-   - the whole spec, when it is one of the spec's own lines before its first Rule or Example.
+   - the whole spec, when it is one of the spec's own lines before its first Rule or Example;
+   - the findings on the line itself, when it is a comment, such as a todo the author left there, as well as the
+     part it is on, if any.
 
    Report findings only on those parts, and checks that concern the spec as a whole, such as its story or file
    name, only when the lines take in the whole spec. If the lines run past the end of the spec, or are on no part
-   of it (blank lines between Examples, say), ask: the spec may have changed since they were taken. Publishing
-   still replaces the spec's whole review, so its findings elsewhere are cleared: say so in the summary.
+   of it and on no comment (blank lines between Examples, say), ask: the spec may have changed since they were
+   taken. Publishing still replaces the spec's whole review, so its findings elsewhere are cleared: say so in the
+   summary.
 
    Also call `specbinder_get_spec_review`. Any finding it lists under "Dismissed by the author" was rejected
    by the author: don't raise it again in this review, nor another finding of the same category on that text.
@@ -125,21 +128,18 @@ Don't fall back to reviewing in the chat without the tools, unless the author as
 
    ## Pricing
 
-   Kind: suggestion
+   Kind: polish
 
    - Flag: steps that mention the staging environment.
    - Flag (issue): prices without a currency.
    ```
-   The kind says what sort of remark a finding is. There are exactly eight, each shown in its own way in the IDE,
+   The kind says what sort of remark a finding is. There are exactly six, each shown in its own way in the IDE,
    and a guideline can't add others:
-   - `blocker`: the spec is wrong or misleading as written;
-   - `issue`: a real problem worth fixing;
+   - `issue`: the spec is wrong or misleading as written, or has a real problem worth fixing;
    - `split`: something in the spec that should become two or more (a Rule, Example or step);
    - `gap`: something the spec doesn't cover yet, such as a missing example;
-   - `suggestion`: it works, but what the spec says or how it is put together would be clearer changed, such as a
-     title, a step, the story or where something sits;
-   - `polish`: the surface only, such as layout, punctuation, spelling or wording that doesn't change what the
-     spec says, safe to apply without much thought;
+   - `polish`: it works, but would be clearer changed, whether what the spec says, how it is put together or only
+     its surface, such as a title, a step, the story, where something sits, its layout or its punctuation;
    - `question`: an ambiguity for the author to decide, not a defect;
    - `praise`: something done well, worth keeping.
 
@@ -151,9 +151,11 @@ Don't fall back to reviewing in the chat without the tools, unless the author as
       kind is the kind in its brackets, if it has any, and otherwise its section's `Kind:` line.
    2. **Stop on a missing or invalid kind.** A `Kind:` line is missing when a section has checks but no `Kind:`
       line, even if every check gives its own kind in brackets. A kind is invalid when a `Kind:` line or a
-      check's brackets name anything other than the eight kinds above, such as `Kind: major` or `Flag (nit):`.
+      check's brackets name anything other than the six kinds above, such as `Kind: major` or `Flag (nit):`.
       If you find either, don't review. List each one to the author with its file and line number, say whether
       it is a missing `Kind:` line or an invalid kind, and offer to correct it. Review once there are none.
+      `blocker` and `suggestion` are kinds that earlier versions had: for those, offer to change `blocker` to
+      `issue` and `suggestion` to `polish`.
    3. **Read the files that have checks to report.** Read in full each file with at least one check whose kind
       is one of the kinds to report (step 1). Don't read the other files.
 
@@ -332,6 +334,11 @@ Don't fall back to reviewing in the chat without the tools, unless the author as
        `extract-composite-step` skill can make the change without changing what the test does. Turning them on
        also makes every step already written with `*`, in the specs that marker covers, a sub-step of the step above
        it. That step's own step code is then no longer called, so whatever it did, such as a check, stops happening.
+   - A finding on a comment, such as one from a check on the author's todo comments (`todos` in the starter
+     guidelines), is on the comment's own line and quotes its text, whatever part its fix changes or adds to. One
+     of the fix's edits takes in that line, rewriting or removing it; its other edits, placed as the fixes above
+     place theirs, may then be anywhere in the spec, as long as they don't overlap it. Where the check's guidance
+     differs from the rules above for its kind, such as in what to read to write the fix, follow the guidance.
    - A finding about the spec file's name gives `rename` in place of `rewrite`: the file's new name alone, such as
      `"rename": "RefundOrder.specb"`, with no folder and keeping the file's extension. Put the finding on the spec's
      first line (`Ability:`), quoting its title, and say in the message what the name suggests the spec is about
@@ -402,7 +409,7 @@ understand it on the first read, in the words they would use themselves:
 - **Say it as a colleague would.** Write as one person telling another what they noticed in the spec, not as a
   tool issuing a notice or a headline: "This step names the button the shopper clicks, not what they want to do",
   not "UI mechanics detected in step". Be direct and courteous. Don't make a finding sound official to make it
-  sound important, and don't make it jokey, overfamiliar or cheerful to soften it: a blocker deserves the same
+  sound important, and don't make it jokey, overfamiliar or cheerful to soften it: an issue deserves the same
   plain words as a polish.
 - **Check before publishing.** Read each message as the author would. Could they tell which part of the spec you
   mean, what is wrong with it, and what applying the fix would do, without your notes or the diff? Would you say
@@ -440,6 +447,7 @@ of the same name for:
 - `language`: clear, consistent domain language
 - `edge-cases`: each Rule covers the cases that break it
 - `duplication`: each thing said once
+- `todos`: the author's todos, done
 - `format`: SpecBinder's layout and wording conventions
 
 The author can take all of them, pick some, or write their own instead. Copy each chosen file unchanged to

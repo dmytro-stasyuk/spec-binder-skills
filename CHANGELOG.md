@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 ### Added
 
+- New `todos` starter guidelines: a `# todo - …` or `# fixme …` comment you leave in a spec gets a review finding
+  whose fix does what it asks and removes the comment. A todo asking for something missing is a gap whose fix
+  writes the Examples or Rule, as many Examples as there are cases the spec doesn't show yet. One asking to split,
+  reword or move something is a split or a polish that makes the change. One that needs your decision, could
+  mean more than one thing, or asks to change another spec file is a question whose fix takes the most likely
+  reading. What the fix writes is drawn from your specs, and any outcome they don't show is marked as a proposal
+  to confirm. Selecting a todo's line and reviewing the selection gives that todo's finding. Add the category to
+  your project's guidelines to use it.
 - New `move-under-new-spec` skill moves the Rules and Examples you pick, by the lines you give with `--only-lines`
   or by title, under a new top-level Feature of their own in the same spec file, right after the one they came from.
   It writes a title and user story for them, narrows the original's title and story where they no longer fit what's
@@ -84,21 +92,19 @@ and this project adheres to [Semantic Versioning](https://semver.org).
   narrow Rules with its Examples shared out between them, and a spec covering several aspects becomes several
   Features in the same file, each with its own title, story and Rules.
 - When you disagree with a finding, the agent offers to add your reason to the project's review guidelines.
-- A review doesn't run while a section of your guidelines has no `Kind:` line, or a kind isn't one of the
-  eight. The agent says where it is and offers to correct it.
-- The starter guidelines include SpecBinder's layout and wording conventions, under a `format` category, mostly
-  as polish.
+- A review doesn't run while a section of your guidelines has no `Kind:` line, or a kind isn't one of the six. The
+  agent says where it is and offers to correct it.
+- The starter guidelines include SpecBinder's layout and wording conventions, under a `format` category, as polish.
 - The starter guidelines also flag the Examples of one Rule that trigger different events, an Example whose
   `When` isn't the capability the spec is about, a `Given` the outcome doesn't depend on, a Rule whose many
   Examples vary in more than one way, and sibling Example titles that don't tell the Examples apart.
 - **⚠️ BREAKING:** Each finding now also gets a card in the spec's AI Review tab in IntelliJ IDEA, with its
   proposed fix as a diff and buttons to apply or dismiss it. The tab is on unless you turn it off under
   Settings › SpecBinder › Split view. Needs SpecBinder IntelliJ plugin 2026.20.0 or later.
-- Every finding is one of eight kinds: blocker, issue, split, gap, suggestion, polish, question or praise. Each
-  kind has its own look, count and Problems view group in IntelliJ IDEA. The starter guidelines give each category a
-  kind and a few checks their own, and each finding has the kind of the check it comes from. A project's
-  guidelines can set a category's kind with a `Kind:` line under its heading, or a single check's as
-  `- Flag (polish): ...`.
+- Every finding is one of six kinds: issue, split, gap, polish, question or praise. Each kind has its own look,
+  count and Problems view group in IntelliJ IDEA. The starter guidelines give each category a kind and a few checks
+  their own, and each finding has the kind of the check it comes from. A project's guidelines can set a category's
+  kind with a `Kind:` line under its heading, or a single check's as `- Flag (polish): ...`.
 - You choose which kinds each spec's review reports, from the spec's toolbar or its AI Review tab in IntelliJ
   IDEA. The agent reports only the ticked ones, and unticking a kind sets its current findings aside until you
   tick it again. Naming kinds in your request overrides the ticks for that review. Findings are numbered top to
@@ -139,7 +145,7 @@ and this project adheres to [Semantic Versioning](https://semver.org).
   under the Rule whose criterion it shows. A missing case that no Rule's criterion covers comes as a new Rule,
   marked on the spec's title. Needs SpecBinder IntelliJ plugin 2026.20.0 or later.
 - The starter guidelines flag Rule description lines that only repeat the Rule's title, retell what its Examples
-  show or add nothing a reader needs, as a suggestion whose fix removes them. This replaces the check for a
+  show or add nothing a reader needs, as polish whose fix removes them. This replaces the check for a
   description that only restates the title.
 - A gap finding now always comes with the missing Example or Rule as its fix, even when what should happen is
   yours to decide: its `Then` is the review's proposal, from what the system does now where the agent can tell,
@@ -181,8 +187,9 @@ and this project adheres to [Semantic Versioning](https://semver.org).
   that of the one about a spec covering an aspect another spec file already covers, takes what both specs say out
   of the spec under review and leaves it to the other one: a repeated Example keeps only the outcomes the other
   doesn't check.
-- In the starter guidelines, the suggestions to move `Given` steps every Example repeats into a `Background:`, and
-  to turn Examples that differ only in their values into a `Scenario Outline`, now come with a fix that does it.
+- In the starter guidelines, the checks that suggest moving `Given` steps every Example repeats into a
+  `Background:`, and turning Examples that differ only in their values into a `Scenario Outline`, now come with a
+  fix that does it.
 - Review findings are now written in plain words: each names the Rules and Examples it is about by their quoted
   title, rather than by a shorthand of its own or a line number that goes stale once an earlier fix moves
   lines, and may take up to three short sentences where one couldn't say it clearly. Each is said the way a
@@ -190,8 +197,8 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 - A finding with a fix now also says in plain words what the fix does, such as which Rule and Examples it removes
   or where it moves an Example, so you can tell what applying it will change without working it out from the diff.
   It starts on a line of its own, below the problem, so you can find it at a glance.
-- In the starter guidelines, a `Then` that only repeats what other Examples of the spec already show is now a
-  suggestion whose fix removes it, rather than a split. An unrelated `Then` is a split only when no other Example
+- In the starter guidelines, a `Then` that only repeats what other Examples of the spec already show is now
+  polish whose fix removes it, rather than a split. An unrelated `Then` is a split only when no other Example
   shows it, and its fix makes it an Example of its own.
 - A review now proposes splitting a spec into several in the same file more readily: it reads each Rule against
   the spec's title and user story, and flags Rules the story doesn't ask for, or a spec of more than about five
@@ -212,11 +219,6 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 - `restructure-spec-folders` now shows the layout it proposes as the folder tree it would become, with what each
   folder covers, which folders are new, and where each spec comes from, rather than a table or a one-line
   description. When it offers you a choice of layouts, it shows each one as a tree.
-- Polish and suggestion findings are now told apart by what they change. Polish is the surface only, such as
-  layout, punctuation or wording that doesn't change what the spec says, quick to apply. A suggestion changes
-  what the spec says or how it is put together. In the starter guidelines, a missing `Given`, `When` or `Then`,
-  one concept named differently, jargon, a passive `When` and a counter-example placed before its main case
-  are now suggestions, and a Rule whose title and description run past three lines is now polish.
 - The starter guidelines no longer flag the long description of an Example that has no steps yet, or of a Rule
   that has no Examples yet, since it says what the case will show. Once its steps are written, they flag the
   description lines that only retell them, with a fix that removes them.
