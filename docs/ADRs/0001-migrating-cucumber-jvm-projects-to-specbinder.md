@@ -1,6 +1,7 @@
 # ADR-0001: A skill migrates Cucumber-JVM projects to SpecBinder
 
-- **Status:** Proposed — design settled on 2026-12-16; not built yet.
+- **Status:** Accepted — 2026-12-16. Built, and tried on the three test projects and a Java 17 project (decision 23);
+  published once SpecBinder 2026.54.0 is released (decision 27).
 - **Date:** 2026-12-16
 - **Area:** a new skill in this plugin, `migrate-from-cucumber`
 
@@ -696,9 +697,11 @@ Alternative considered: keeping Java 21 and raising only a Java 17 project's tes
     Gradle keeps them on the processor path). Only three files need it, for the two Cucumber options, and only for
     the names of `@Given`, `@When` and `@Then`: referring to them by name would let the dependency go. The Gherkin
     parser stays: the processor reads specs with it, and it isn't Cucumber's runtime.
-  - The setup docs don't say that on Java 23 and later `javac` runs processors found on the class path only with
-    `-proc:full`; without it SpecBinder silently generates nothing. Listing the processor explicitly
-    (`annotationProcessorPaths`) was considered and rejected: SpecBinder stays a plain `test`-scope dependency.
+  - ~~The setup docs don't say that on Java 23 and later `javac` runs processors found on the class path only with
+    `-proc:full`; without it SpecBinder silently generates nothing.~~ A note on it, with the Maven compiler
+    setting, was added under the Maven setup of SpecBinder's README and of the website's getting-started page on
+    2026-12-16. Listing the processor explicitly (`annotationProcessorPaths`) was considered and rejected:
+    SpecBinder stays a plain `test`-scope dependency.
   - A Rule's scenarios can't run in parallel: the generated `@Nested` class carries `@TestMethodOrder`, and JUnit
     then runs its methods on one thread unless the class itself says `@Execution(CONCURRENT)` (decision 24, sandbox
     result). Accepted as a limitation for now (2026-12-16); the idea for later is to copy the marker hierarchy's
@@ -726,6 +729,12 @@ Alternative considered: keeping Java 21 and raising only a Java 17 project's tes
     the spec's order~~ (found by trying the skill on `library-loans`, round 3). Fixed on SpecBinder's main branch
     on 2026-12-16 for specs, Rules and scenarios, with a new spec in the reporter's tests; not released yet. The
     rows of an Outline's Examples table still keep the order they ran in.
+  - ~~An Outline column whose values reach an enum only through the enum's factory method (`monday` for a
+    `DayOfWeek` with `of(String)`) compiled, but every row failed when the test ran: JUnit converts text to an enum
+    only by the constant's exact name~~ (found while looking into the Gradle enum item above, 2026-12-16). Fixed on
+    SpecBinder's main branch the same day: the generated test takes such a column as text and converts it with the
+    factory method, which SpecBinder has run on every value while compiling; not released yet. A migration whose
+    `@ParameterType` enum fills an Outline column relies on it.
   - An idea rather than a bug: Cucumber-format JSON from SpecBinder runs, so dashboards that read `cucumber.json`
     keep working after a migration (decision 11). Held off (2026-12-16): to revisit only if migrating teams ask,
     preferably as a converter from SpecBinder's reports run as a build step, not inside the reporter.
@@ -736,5 +745,5 @@ Alternative considered: keeping Java 21 and raising only a Java 17 project's tes
 
 ## Open questions
 
-- Where to tell SpecBinder users that Java 23 and later need `-proc:full` (see the SpecBinder list under Deferred):
-  the README of the SpecBinder plugin, or the website. To come back to before this work is finished.
+None. Where to tell SpecBinder users that Java 23 and later need `-proc:full` was settled on 2026-12-16: both
+SpecBinder's README and the website's getting-started page (see the SpecBinder list under Deferred).
