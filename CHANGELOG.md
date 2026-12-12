@@ -8,6 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 ### Added
 
+- New `migrate-from-cucumber` skill moves a Java project's Cucumber-JVM specs to SpecBinder: the `.feature` files or
+  folders you give, or a whole module or project once you confirm it, suggesting a first few specs to try if you
+  don't. Each migrated spec becomes a `.specb` file with a SpecBinder marker and test class, and the step
+  definitions it uses move into plain Java interfaces without Cucumber annotations, which the specs still on
+  Cucumber keep calling, so both run side by side in the same build. Hooks, PicoContainer or Spring state, tag
+  filters (in the build, CI files and scripts), parallel settings and reports are carried over. The only spec
+  edits are quoting the values Cucumber picked out and naming the columns of data tables that have none. It runs
+  the tests before and after and checks that every scenario ends as it did, fixing what it caused or stopping
+  with how to undo it. It never changes production code or commits, asks before anything changes for the choices
+  only you can make, and asks before removing Cucumber once the last spec has moved. It needs SpecBinder 2026.54.0
+  or later, which it adds to the project or raises it to.
 - New `todos` starter guidelines: a `# todo - …` or `# fixme …` comment you leave in a spec gets a review finding
   whose fix does what it asks and removes the comment. A todo asking for something missing is a gap whose fix
   writes the Examples or Rule, as many Examples as there are cases the spec doesn't show yet. One asking to split,
@@ -161,6 +172,11 @@ and this project adheres to [Semantic Versioning](https://semver.org).
   elsewhere in the spec get the same new step. With `--verify` it runs the spec's tests before and after, and with
   `--as-review-finding` it publishes the change as findings in the AI Review tab instead. It needs composite steps
   turned on for the spec, and SpecBinder 2026.52.0 or later.
+- New `split-spec` skill proposes how to split a spec that has grown too big or covers more than one thing, or a
+  Rule or Example of it you select. Up to three splits, each named by the story-splitting pattern it follows, such
+  as "split by operations", are added to the AI Review tab beside your other findings, for you to apply one or
+  dismiss them. For work not built yet, it also says which slice to build first and which could wait. Needs
+  SpecBinder IntelliJ plugin 2026.23.0 or later.
 
 ### Changed
 
@@ -231,6 +247,11 @@ and this project adheres to [Semantic Versioning](https://semver.org).
   detail, such as a button to click, now puts them under a new step stating the business fact, instead of
   rewriting them, so applying it keeps the test running. With composite steps off, the finding says how to turn
   them on, so that `extract-composite-step` can make the change safely.
+- When `move-under-new-rule`, `move-under-new-spec` and `extract-composite-step` publish their change as findings,
+  and when `automate-spec` publishes the cases it came across as gap findings, they now add them beside the spec's
+  review instead of asking to replace it. Running one again on the same part replaces its earlier proposal there,
+  while that is still open; `automate-spec` instead leaves out a case an open finding already proposes. This needs
+  the SpecBinder IntelliJ plugin 2026.23.0 or later; with an older one they ask first, as before.
 
 ### Fixed
 

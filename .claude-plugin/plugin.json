@@ -1,12 +1,12 @@
 {
   "name": "specbinder",
   "version": "0.1.0",
-  "description": "Claude Code and Codex skills for SpecBinder: review Gherkin specs against your own guidelines, turn them into JUnit 5 tests, and keep the spec folders tidy.",
+  "description": "Claude Code and Codex skills for SpecBinder: review Gherkin specs against your own guidelines, turn them into JUnit 5 tests, keep the spec folders tidy, and migrate Cucumber-JVM projects to SpecBinder.",
   "author": {
     "name": "Dmytro Stasyuk",
     "url": "https://github.com/dmytro-stasyuk"
   },
   "homepage": "https://specbinder.dev",
   "license": "GPL-3.0-only",
-  "keywords": ["gherkin", "bdd", "specbinder", "intellij", "review", "feature", "junit", "acceptance-tests"]
+  "keywords": ["gherkin", "bdd", "specbinder", "intellij", "review", "feature", "junit", "acceptance-tests", "story-splitting", "cucumber", "migration"]
 }

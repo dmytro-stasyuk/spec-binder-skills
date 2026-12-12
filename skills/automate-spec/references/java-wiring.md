@@ -123,14 +123,14 @@ too: `"1"` in one use and `"1.5"` in another make it a `Double` (a `BigDecimal` 
 `"1.5"` and `"10.60"` a `BigDecimal`, and `"1"` and `"Dune"` a `String`.
 
 **Doc string.** A step followed by `"""` gets one extra trailing `String docString` parameter. The text arrives
-verbatim (indentation kept) and ends with a newline. A content type after the opening `"""` (`json`, `svg`, …)
+verbatim (indentation kept), with no line break added at its end (SpecBinder 2026.53.0 and earlier add one). A content type after the opening `"""` (`json`, `svg`, …)
 is for the IDE only; the value is still a `String`.
 
 **Data table.** Depends on `dataTableParameterType`:
 - `LIST_OF_OBJECT_PARAMS` (default): a `List<XParam>`, where `X` is the step's last word capitalised
-  (`my cart contains the following products:` → `List<ProductsParam> products`). `XParam` is a static class
-  nested in the generated class, with one typed field and accessor per column (`name()`, `quantity()`). To
-  tighten types (say, an enum column), move the step method and the `XParam` class into the marker and edit
+  (`my cart contains the following products:` → `List<ProductsParam> products`). `XParam` is a record
+  nested in the generated class, with one typed component per column, read as `name()`, `quantity()`. To
+  tighten types (say, an enum column), move the step method and the `XParam` record into the marker and edit
   them; the generator then uses yours.
 - `LIST_OF_MAPS`: `List<Map<String, String>>`, header cells as keys.
 - `CUCUMBER_DATA_TABLE`: a `DataTable`; needs a `getTableConverter()` in the hierarchy.
@@ -264,8 +264,9 @@ can offer **Accept actual** (it rewrites the expected value in the spec with the
   `assertThat(actual).isEqualTo(expected)` both qualify; JUnit 5 always puts opentest4j on the test classpath.
   Assertions that only report true or false, such as `assertTrue`, Hamcrest's `assertThat`, or a thrown
   exception, carry no values.
-- Pass the spec's value as `expected` unchanged. The only allowed normalisation is trimming the doc string's
-  trailing newline. Don't parse it, re-order it, change case or collapse whitespace.
+- Pass the spec's value as `expected` unchanged. Don't parse it, re-order it, change case or collapse whitespace.
+  (With SpecBinder 2026.53.0 and earlier, a doc string ends with a line break the spec doesn't show: trimming that
+  one line break is the only normalisation allowed.)
 - Render `actual` into exactly the format the spec uses for that value, deterministically (stable order, fixed
   formatting), so that when it is right it equals the expected text character for character.
 - Compare a whole block in one call, not field by field. A value that can contain line breaks needs a doc
@@ -285,7 +286,7 @@ project's wrapper (`./mvnw`, `./gradlew`) when there is one:
   they are missing, widen the filter to `CartTest*`. Maven's results are in `target/surefire-reports/`, one
   `TEST-<class>.xml` per class: the Examples under a Rule are listed there as testcases whose `classname` is the
   Rule's display name (`Rule: …`), and the class's own count, in the XML and on the summary line, can be 0 when
-  every Example is under a Rule.
+  the spec has a Rule, even with Examples outside it.
 - Run some of its Examples: find each one's test method in the generated class by its `@DisplayName`
   (`scenario_2`, or `rule_1_scenario_2` in the nested class `Rule_1`), then filter on it:
   `mvn -Dtest='CartTest#scenario_2+scenario_3' test`, `mvn -Dtest='CartTest$Rule_1' test`, or

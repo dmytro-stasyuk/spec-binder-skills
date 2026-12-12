@@ -202,18 +202,13 @@ say so and skip the run.
 
 ## 8. As review findings, with `--as-review-finding`
 
-Publish the change as findings, for the author to apply or dismiss in the IDE. The spec file stays as it is. This
-needs the SpecBinder plugin's tools on the IDE's MCP server (`specbinder_get_review_scope`,
-`specbinder_get_spec_review` and `specbinder_publish_spec_review`), used as the `review-spec` skill uses them.
-Without them, write the change to the file instead, and say so.
+Publish the change as findings, for the author to apply or dismiss in the IDE, beside each spec's other findings.
+The spec file stays as it is. This needs the SpecBinder plugin's tools on the IDE's MCP server
+(`specbinder_get_review_scope`, `specbinder_get_spec_review` and `specbinder_publish_spec_review`), used as the
+`review-spec` skill uses them. Without them, write the change to the file instead, and say so.
 
-1. **Check the reviews.** Call `specbinder_get_review_scope` and `specbinder_get_spec_review` for each spec.
-   Publishing replaces a spec's current review. If `polish` is among the kinds to skip for a spec, or it still
-   has open findings, ask the author once for the whole run, saying which specs and what. They can tick `polish`
-   in the IDE, or let these findings replace the open ones, or both, and you publish; or you write the change to the
-   files instead.
-2. **Read each spec** through the IDE's file tool, not from disk: the findings name lines as the editor has them.
-3. **Cut the change into findings**, each a decision the author takes or leaves:
+1. **Read each spec** through the IDE's file tool, not from disk: the findings name lines as the editor has them.
+2. **Cut the change into findings**, each a decision the author takes or leaves:
    - **Steps picked:** one finding, whose fix makes the one composite step. When they look like more than one fact,
      or cross a role, a second finding with the same `line` and `quote`, whose fix makes one composite step per
      fact instead, in the same places. Say in each message that the other is its alternative. Applying either one
@@ -226,8 +221,7 @@ Without them, write the change to the file instead, and say so.
      of its own in the same way.
    - **A near-match** that section 5 names: a finding of its own, its fix putting that place under the parent you
      offer for it. Say in its message how its steps differ from the others'.
-4. **Publish** each spec's findings together, in one call, since each publish replaces the spec's review, built as
-   `review-spec` builds a finding whose fix rewrites whole lines: see step 5 of its
+3. **Write each finding** as `review-spec` builds a finding whose fix rewrites whole lines: see step 5 of its
    [SKILL.md](../review-spec/SKILL.md), and write each message as its "Writing for the author" says. Give each:
    - `line` and `quote`: the first line of the first step its fix replaces, and that step's text;
    - `kind` `polish`, `category` `extract-composite-step`, and no `check`, since no guideline raised it;
@@ -237,7 +231,10 @@ Without them, write the change to the file instead, and say so.
      and then, in a paragraph of its own, what the fix does: that the steps go under a new step stating that fact,
      unchanged but for the values it passes them, the values it states, and the other Examples and Backgrounds it
      changes too, named as section 9 names them.
-5. **Correct and publish again** if the tool turns a finding down.
+4. **Publish** each spec's findings as
+   [adding-findings-to-a-review.md](../review-spec/references/adding-findings-to-a-review.md) says, with
+   `replaceCategories` `extract-composite-step` and `replaceLines` the lines their fixes replace, as
+   `"8-11, 30-33"`, so a proposal an earlier run left on any of those steps gives way to these.
 
 ## 9. Report
 
@@ -269,4 +266,6 @@ Give:
 - with `--verify`, the Examples' results, or what differed, or the build's error, and each parent put back because
   the generated code didn't compile or changed a value, with its error or the value, as a likely SpecBinder bug,
   and that its steps are imperative again; without it, that nothing was compiled or run;
-- with `--as-review-finding`, the findings' numbers, and that the author applies them in the AI Review tab.
+- with `--as-review-finding`, the findings' numbers, and that the author applies them in the AI Review tab; any
+  earlier proposals they replaced; and, for a spec with `polish` unticked, that they are set aside until the author
+  ticks it.

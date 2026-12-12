@@ -1,6 +1,6 @@
 ---
 name: move-under-new-rule
-description: Move the Examples (Scenarios) of a SpecBinder spec file (.specb / .feature) that the given lines or titles pick out under a new Rule of their own in the same spec, titled with the acceptance criterion they show and placed after the Rule it is closest to — the Rule they leave is narrowed where it no longer fits what is left, and each Rule's Background is trimmed to what its own Examples need. Optionally checks it by running the spec's tests, or publishes the change as a review finding for the author to apply. Use when asked to move some Examples or Scenarios of a spec under a new Rule, give them a Rule of their own, or separate them from the rest of their Rule. To move Rules and Examples under a new spec of their own instead, use `move-under-new-spec`.
+description: Move the Examples (Scenarios) of a SpecBinder spec file (.specb / .feature) that the given lines or titles pick out under a new Rule of their own in the same spec, titled with the acceptance criterion they show and placed after the Rule it is closest to — the Rule they leave is narrowed where it no longer fits what is left, and each Rule's Background is trimmed to what its own Examples need. Optionally checks it by running the spec's tests, or publishes the change as a review finding for the author to apply. Use when asked to move some Examples or Scenarios of a spec under a new Rule, give them a Rule of their own, or separate them from the rest of their Rule. To move Rules and Examples under a new spec of their own instead, use `move-under-new-spec`. To have the agent work out how a spec, a Rule or an Example could be split, use `split-spec`.
 argument-hint: <path of a .specb or .feature file> [--only-lines=<lines> | titles of the Examples to move] [--verify] [--as-review-finding]
 ---
 
@@ -137,17 +137,13 @@ build and run it; read it first. If the spec has no test class yet, it isn't wir
 
 ## 6. As a review finding, with `--as-review-finding`
 
-Publish the whole change as one finding, for the author to apply or dismiss in the IDE. The spec file stays as it
-is. This needs the SpecBinder plugin's tools on the IDE's MCP server (`specbinder_get_review_scope`,
-`specbinder_get_spec_review` and `specbinder_publish_spec_review`), used as the `review-spec` skill uses them.
-Without them, write the change to the file instead, and say so.
+Publish the whole change as one finding, for the author to apply or dismiss in the IDE, beside the spec's other
+findings. The spec file stays as it is. This needs the SpecBinder plugin's tools on the IDE's MCP server
+(`specbinder_get_review_scope`, `specbinder_get_spec_review` and `specbinder_publish_spec_review`), used as the
+`review-spec` skill uses them. Without them, write the change to the file instead, and say so.
 
-1. **Check the review.** Call `specbinder_get_review_scope` and `specbinder_get_spec_review` for the spec.
-   Publishing replaces the spec's current review. If `split` is among the kinds to skip, or the spec still has open
-   findings, ask the author once, saying which. They can tick `split` in the IDE, or let this finding replace the
-   open ones, or both, and you publish; or you write the change to the file instead.
-2. **Read the spec** through the IDE's file tool, not from disk: the finding names lines as the editor has them.
-3. **Publish** one finding, built as `review-spec` builds a `split` finding: see step 5 of its
+1. **Read the spec** through the IDE's file tool, not from disk: the finding names lines as the editor has them.
+2. **Write one finding**, built as `review-spec` builds a `split` finding: see step 5 of its
    [SKILL.md](../review-spec/SKILL.md), and write the message as its "Writing for the author" says. Give it:
    - `line` and `quote`: the original Rule's line and title, when every moved Example comes from that Rule and the
      new Rule goes right after it; otherwise the spec's `Ability:` line and title, since only a finding there can
@@ -160,7 +156,10 @@ Without them, write the change to the file instead, and say so.
    - a message saying which Examples move under a new Rule and the criterion they show that their Rule doesn't,
      and then, in a paragraph of its own, what the fix does: the new Rule's title, where it goes, what the original
      Rules lose, any Rule left without Examples, and the `Background:` steps it removes.
-4. **Correct and publish again** if the tool turns the finding down.
+3. **Publish it** as [adding-findings-to-a-review.md](../review-spec/references/adding-findings-to-a-review.md)
+   says, with `replaceCategories` `move-under-new-rule` and `replaceLines` the lines of the block the finding is
+   on, from its `Rule:` or `Ability:` line to its last non-blank line. A proposal an earlier run left on that Rule
+   then gives way to this one; on the `Ability:` line, so do those it left anywhere in the spec.
 
 ## 7. Report
 
@@ -172,4 +171,6 @@ Give:
 - every `Background:` step removed, or that none were, and any `Background:` copied whole into the new Rule, which
   now appears twice;
 - with `--verify`, the Examples' results and any step put back; without it, that no tests were run;
-- with `--as-review-finding`, the finding's number, and that the author applies it in the AI Review tab.
+- with `--as-review-finding`, the finding's number, and that the author applies it in the AI Review tab; any
+  earlier proposal it replaced; and, when `split` is unticked for the spec, that it is set aside until they tick
+  it.

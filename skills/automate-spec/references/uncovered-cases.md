@@ -82,20 +82,24 @@ whether to keep that outcome is still the author's call.
 ## As gap review findings (`as-gap-review-findings`)
 
 Publish each case to the spec's AI Review tab in IntelliJ IDEA as a `gap` finding, for the author to apply or
-dismiss. The spec file stays as it is. This needs the SpecBinder plugin's tools on the IDE's MCP server
-(`specbinder_get_review_scope`, `specbinder_get_spec_review` and `specbinder_publish_spec_review`). Without them,
-add the cases to the spec file instead, and say so.
+dismiss, beside the spec's other findings. The spec file stays as it is. This needs the SpecBinder plugin's tools
+on the IDE's MCP server (`specbinder_get_review_scope`, `specbinder_get_spec_review` and
+`specbinder_publish_spec_review`). Without them, add the cases to the spec file instead, and say so.
 
-1. **Check the review.** Call `specbinder_get_review_scope` and `specbinder_get_spec_review` for the spec.
-   Publishing replaces the spec's current review. If `gap` is among the kinds to skip, or the spec still has open
-   findings, ask the author once, saying which. They can tick `gap` in the IDE, or let these findings replace the open
-   ones, or both, and you publish; or you add the cases to the spec file instead.
-2. **Read the spec** through the IDE's file tool, not from disk: the findings name lines as the editor has them.
-3. **Publish** one finding per case, built as `review-spec` builds a gap finding: see step 5 of its
+1. **Read the spec** through the IDE's file tool, not from disk: the findings name lines as the editor has them.
+2. **Leave out the cases already proposed.** Call `specbinder_get_spec_review`, and leave out each case that an
+   open `uncovered-behaviour` finding there already proposes, from an earlier run.
+3. **Write one finding per case**, built as `review-spec` builds a gap finding: see step 5 of its
    [SKILL.md](../../review-spec/SKILL.md), and write each message as its "Writing for the author" says. Give each:
    - `kind` `gap`, `category` `uncovered-behaviour`, and no `check`, since no guideline raised it;
    - a fix that inserts the case where it goes, as above, without steps or with them;
    - a message saying what the case is and what the system does in it now, and, for a case without steps,
      asking what it should do.
-4. **Correct and publish again** if the tool turns down any finding, with the whole set, since publishing replaces
-   the review. A finding turned down because the author dismissed one like it there goes in the report instead.
+4. **Publish them** as
+   [adding-findings-to-a-review.md](../../review-spec/references/adding-findings-to-a-review.md) says, replacing
+   none: leave out `replaceCategories` and `replaceLines`. Each finding is on the line of the Rule or spec it adds
+   to, which the cases of an earlier run on other Examples share, so replacing by line would drop cases the author
+   hasn't looked at yet.
+
+In the report, list the cases left out because an open finding already proposes them, by that finding's number.
+When `gap` is unticked for the spec, say the findings are set aside until the author ticks it.

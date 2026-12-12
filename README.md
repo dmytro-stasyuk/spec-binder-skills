@@ -1,8 +1,9 @@
 # SpecBinder skills for coding agents
 
 A plugin for Claude Code and Codex that gives your coding agent skills for working with
-[SpecBinder](https://specbinder.dev) Gherkin spec files (`.specb` / `.feature`): reviewing them, turning them into
-running tests, and separating out the specs of a file that holds several. Its review checks a spec against your
+[SpecBinder](https://specbinder.dev) Gherkin spec files (`.specb` / `.feature`): reviewing them, splitting those that
+have grown too big, turning them into running tests, separating out the specs of a file that holds several, and
+moving a Cucumber-JVM project's specs over to SpecBinder. Its review checks a spec against your
 project's guidelines, which you can start from the starter guidelines it offers. The findings appear in the spec editor of
 IntelliJ IDEA, where you can apply or dismiss them, or go through them with the agent in the same session.
 [All skills](#skills) are listed below.
@@ -13,11 +14,13 @@ https://github.com/user-attachments/assets/0d52355f-a508-4166-817b-c7bbf325c2d1
 
 - Claude Code or Codex.
 - IntelliJ IDEA 2025.2 or later, with the [SpecBinder plugin](https://plugins.jetbrains.com/plugin/30540-specbinder-beta-)
-  2026.20.0 or later installed.
+  2026.20.0 or later installed; 2026.23.0 or later for `split-spec` to publish its findings. With 2026.23.0, the
+  other skills that can publish their change as findings add them beside your review; with an older plugin, they
+  ask first, since publishing would replace it.
 - The IDE's MCP server enabled, with your agent connected to it. See the next section.
-- For the skills that wire and run tests (`automate-spec`, `restructure-spec-folders`), for `extract-composite-step`,
-  for moving test code in `separate-out-specs`, and for `--verify` in `move-under-new-spec` and `move-under-new-rule`:
-  a Java project built with Maven or Gradle.
+- For the skills that wire and run tests (`automate-spec`, `restructure-spec-folders`, `migrate-from-cucumber`), for
+  `extract-composite-step`, for moving test code in `separate-out-specs`, and for `--verify` in `move-under-new-spec`
+  and `move-under-new-rule`: a Java project built with Maven or Gradle.
 
 ## Setup
 
@@ -119,12 +122,14 @@ file and cursor position from the IDE.
 | Skill | What it does |
 |---|---|
 | `automate-spec` | Wires a spec to a JUnit 5 test and writes step methods that exercise the production code the way the project's existing specs and tests do, reusing its existing steps. Runs the tests and reports. A step the code can't support yet fails with a message saying what's missing. On request it also builds the feature test-first, and adds the cases the spec doesn't cover to it ([options](#automating-a-spec)). |
+| `migrate-from-cucumber` | Moves a Cucumber-JVM project's specs to SpecBinder: the `.feature` files or folders you give, a few at a time, or a whole module or project once you confirm it. The specs not moved keep running under Cucumber in the same build. It runs every scenario before and after and checks each one ends as it did ([more](#migrating-from-cucumber)). |
 
 **Restructure specs**
 
 | Skill | What it does |
 |---|---|
 | `restructure-spec-folders` | Restructures the spec folders so they reveal what the system does: by default by business capability and use case, never by technical layer or test type; or by a principle you give; or just tidies them. Moves each spec with its test class and the test code it shares, shows the plan first and rebuilds afterwards. |
+| `split-spec` | Proposes how to split a spec that has grown too big or covers more than one thing, or a Rule or Example of it that you pick with `--only-lines`. It tries the story-splitting patterns, such as splitting by workflow step, by operation, by business rule or by kind of data, and publishes the best splits, up to three, to the AI Review tab beside your other findings: apply one, which closes the others, or dismiss them. For work not built yet, it also says which slice to build first and which could wait ([options](#splitting-a-spec)). |
 | `move-under-new-spec` | Moves the Rules and Examples you pick, by the lines you give with `--only-lines` or by title, under a new top-level Feature of their own in the same file, with a title and user story written for them. It narrows the original's title and story where they no longer fit what's left, trims each `Background:` to the steps its own Examples rely on, listing every step it removes, and links the two with `Out of scope` lines. With `--verify` it runs the spec's tests before and after and puts back any step an Example turns out to need; with `--as-review-finding` it publishes the change to the AI Review tab for you to apply instead; with `--own-file` it goes on to move the new Feature into a file of its own. |
 | `move-under-new-rule` | Moves the Examples you pick, by the lines you give with `--only-lines` or by title, under a new Rule of their own in the same spec, titled with the criterion they show and placed after the Rule it is closest to. It narrows the Rule they leave where it no longer fits what's left, and trims each Rule's `Background:` to the steps its own Examples rely on, listing every step it removes. With `--verify` it runs the spec's tests before and after and puts back any step an Example turns out to need; with `--as-review-finding` it publishes the change to the AI Review tab for you to apply instead. |
 | `extract-composite-step` | Makes imperative steps declarative. The steps you pick with `--only-lines`, or those it finds in the Examples, Rules, specs or folders you give, go under a new step stating the business fact they set up, carry out or check, as a SpecBinder composite step. The steps stay as they are, as its `*` sub-steps, so the test still calls the same step methods with the same values: only the values the new step states reach them from it. It does the same wherever those steps appear in the spec. It needs composite steps turned on for the spec, and says how ([options](#extracting-a-composite-step)). |
@@ -155,6 +160,36 @@ Values are separated by commas: `--implement=implement-using-subagent,refactor-u
 IntelliJ plugin 2026.21.0 or later, the **Automate This Spec** button on the spec's toolbar automates the spec, or the
 part of it selected in the editor, in the spec's Claude Code session, and its menu sets these options.
 
+### Migrating from Cucumber
+
+`migrate-from-cucumber` moves a Java project's Cucumber-JVM specs to SpecBinder (Java 17, JUnit 5, Maven or Gradle,
+SpecBinder 2026.54.0 or later, which the migration adds or raises the project to):
+
+```
+/specbinder:migrate-from-cucumber src/test/resources/features/cart
+```
+
+- **What it moves.** The `.feature` files and folders you give. Given a module or the whole project, it asks you to
+  confirm moving everything first; if you don't, it suggests a first few specs to try, and why.
+- **What a migrated spec becomes.** A `.specb` file in the same folder (or next to its test, if you ask), with a
+  SpecBinder marker and test class. The step definitions it uses move into plain Java interfaces, named the
+  SpecBinder way and without Cucumber annotations; the Cucumber methods stay as one-line calls to them while specs
+  still on Cucumber use them, and go once none does. Hooks, PicoContainer or Spring state, tag filters (in the
+  build, in CI files and in scripts), parallel settings and reports are carried over.
+- **What changes in a spec.** Only what matching by step text needs: values Cucumber picked out without double
+  quotes get them (`I have 5 cukes` → `I have "5" cukes`), and data tables without column names get them. Steps are
+  never reworded.
+- **How it checks itself.** It runs the module's tests before changing anything and again afterwards, and every
+  scenario must end as it did, with none lost or run twice. It fixes what it caused, or stops and tells you how
+  to undo the migration with git. It changes test code, build files, spec files and CI files only, never
+  production code, and never commits.
+- **What it asks you.** Choices only you can make, all before it changes anything: for example, what to do with a
+  Spring spec whose Rule can't find the app from the spec's folder, or with a tag on a single Examples table. Once
+  the last spec has moved, it asks before removing Cucumber from the build.
+
+It stops before changing anything, and says why, for step definitions written as lambdas or in Kotlin, Guice or
+TestNG, and Java below 17.
+
 ### Extracting a composite step
 
 `extract-composite-step` takes these options, or the same said in plain words:
@@ -177,6 +212,37 @@ The new steps need composite steps turned on for the spec, which SpecBinder leav
 Turning them on also makes every step already written with `*`, in the specs that marker covers, a sub-step of the
 step above it. That step's own step code is then no longer called, so whatever it did, such as a check, stops
 happening.
+
+### Splitting a spec
+
+`split-spec` takes these options, or the same said in plain words:
+
+- `--only-lines=12-30` splits the smallest part the lines are in: an Example, a Rule or the spec. Without it, the
+  whole spec is split.
+- `--for-delivery` treats the part as work not built yet, whatever its tests say.
+
+It splits a spec into several specs in the same file, each with a title and user story of its own; a Rule into
+narrower Rules; or an Example into Examples that each show one thing. Asking for a split is taken to mean the part
+is too big, so it doesn't check its size. Each split it proposes is a split finding whose card names the pattern,
+such as "split by operations", with the whole split as its fix, shown as a diff. The first is the one it
+recommends. A split only divides what the part says: every Example ends up in one of the new parts, unchanged.
+
+What it proposes depends on whether the part is built yet:
+- **Built and tested:** the new parts are ones a reader would look for by name, such as a stage of a workflow, an
+  operation or a kind of data.
+- **Not built yet** (no test class, steps without step methods, or steps that throw `Not yet drivable`): the new
+  parts are slices to build one at a time. It also considers building one costly variation first and the rest
+  after it, and leaving speed, load or security for later. Each finding says which slice to start with and which
+  could wait. When too little is known to split the part, it lists the questions to answer first.
+
+When the part is already one thin slice, you get a praise finding saying why. When no split comes out even, with
+each new part worth having on its own, you get a question finding naming what stands in the way. Findings of a
+kind you have unticked are set aside, as they are for a review. Running it again on the same part replaces its
+earlier proposals there, and a pattern you dismissed isn't proposed again for that part until its title changes.
+
+Ask the agent to "split it and apply the best one", or run it without the IDE, and it lists the splits in the chat
+and writes the one you pick into the file. After a spec is split, it offers to move the new specs into files of
+their own with `separate-out-specs`.
 
 ## Project guidelines
 
@@ -227,6 +293,11 @@ How a review words its findings, in plain words and a human voice, draws on Matt
 [`talking-to-humans`](https://github.com/mattwynne/skills/tree/main/skills/talking-to-humans) skill, and through it
 on Giles Turnbull's essays [Use the words normal people would use](https://gilest.org/notes/normal-words.html) and
 [Use the human voice, not the corporate voice](https://gilest.org/notes/human-voice.html).
+
+`split-spec` builds on Richard Lawrence's story-splitting patterns and his flowchart, How to Split a User Story,
+published by Humanizing Work in
+[The Humanizing Work Guide to Splitting User Stories](https://www.humanizingwork.com/the-humanizing-work-guide-to-splitting-user-stories/).
+The skill restates the patterns, and the way a split is judged, for specs in its own words.
 
 ## License
 

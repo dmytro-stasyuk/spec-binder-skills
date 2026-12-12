@@ -1,6 +1,6 @@
 ---
 name: review-spec
-description: Review a SpecBinder Gherkin spec file (.specb / .feature), part of one, or every spec file in the files and folders given, against the project's review guidelines, set up on request from starter guidelines, and publish the findings to the spec editor in IntelliJ IDEA, then discuss and fix them with the author. Use when asked to review, critique or check a spec or feature file, or the specs in a folder, to go through its review findings, or to set up a project's review guidelines.
+description: Review a SpecBinder Gherkin spec file (.specb / .feature), part of one, or every spec file in the files and folders given, against the project's review guidelines, set up on request from starter guidelines, and publish the findings to the spec editor in IntelliJ IDEA, then discuss and fix them with the author. Use when asked to review, critique or check a spec or feature file, or the specs in a folder, to go through its review findings, or to set up a project's review guidelines. To have a spec, a Rule or an Example split on demand, whatever the guidelines say, use `split-spec`.
 argument-hint: <paths of .specb or .feature files, or of folders> [--only-lines=<lines>] [--ide <port>]
 ---
 

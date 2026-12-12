@@ -19,11 +19,21 @@ Claude Code and in Codex. It has no build: it is plugin manifests, a marketplace
 The `review-spec` skill depends on MCP tools that the SpecBinder IntelliJ plugin adds to the IDE's MCP server:
 `specbinder_get_review_scope`, `specbinder_publish_spec_review` and `specbinder_get_spec_review`. Every skill
 that changes a spec file depends on `specbinder_edit_spec` too, with the IDE's own `replace_text_in_file` as its
-fallback, as `skills/review-spec/references/changing-a-spec-file.md` says. Their names, parameters and result
-text are defined by that plugin, which is a separate project: when either side changes, update the other.
+fallback, as `skills/review-spec/references/changing-a-spec-file.md` says. Every skill that publishes findings
+other than `review-spec` (`split-spec`, and `automate-spec`, `move-under-new-rule`, `move-under-new-spec` and
+`extract-composite-step` when asked for findings) depends on the publish tool's `add`, `replaceCategories` and
+`replaceLines` too, which add findings to a spec's review instead of replacing it, as
+`skills/review-spec/references/adding-findings-to-a-review.md` says. Their names, parameters and result text are
+defined by that plugin, which is a separate project: when either side changes, update the other.
+
+- `skills/migrate-from-cucumber/`: moves a Cucumber-JVM project's specs to SpecBinder. Its design and the reasons
+  behind it are in `docs/ADRs/0001-migrating-cucumber-jvm-projects-to-specbinder.md`. It is tried on the Cucumber
+  projects in `test-projects/migrate-from-cucumber/` (see their README): run it there after changing it.
 
 - Stage changes with `git add` when done. The user commits.
-- Keep user-facing text free of Cucumber references. The plugin is presented as SpecBinder's.
+- Keep user-facing text free of Cucumber references, except where the subject is migrating from Cucumber
+  (`migrate-from-cucumber`, its README section and CHANGELOG entries, and its test projects). The plugin is
+  presented as SpecBinder's.
 
 ## Changelog and releases
 

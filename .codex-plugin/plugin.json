@@ -1,14 +1,14 @@
 {
   "name": "specbinder",
   "version": "0.1.0",
-  "description": "Claude Code and Codex skills for SpecBinder: review Gherkin specs against your own guidelines, turn them into JUnit 5 tests, and keep the spec folders tidy.",
+  "description": "Claude Code and Codex skills for SpecBinder: review Gherkin specs against your own guidelines, turn them into JUnit 5 tests, keep the spec folders tidy, and migrate Cucumber-JVM projects to SpecBinder.",
   "license": "GPL-3.0-only",
-  "keywords": ["gherkin", "bdd", "specbinder", "intellij", "review", "feature", "junit", "acceptance-tests"],
+  "keywords": ["gherkin", "bdd", "specbinder", "intellij", "review", "feature", "junit", "acceptance-tests", "story-splitting", "cucumber", "migration"],
   "skills": "./skills",
   "interface": {
     "displayName": "SpecBinder",
     "shortDescription": "Review, automate and separate out SpecBinder Gherkin specs.",
-    "longDescription": "Skills for SpecBinder Gherkin spec files (.specb / .feature): review them against your project's spec-writing guidelines with the findings shown in IntelliJ IDEA's spec editor, turn them into JUnit 5 tests, restructure the spec folders, move the Rules and Examples you pick under a new spec or a new Rule of their own, put imperative steps under a declarative composite step, and separate out the specs of a file that holds several into files of their own.",
+    "longDescription": "Skills for SpecBinder Gherkin spec files (.specb / .feature): review them against your project's spec-writing guidelines with the findings shown in IntelliJ IDEA's spec editor, propose how to split a spec, Rule or Example that has grown too big, turn them into JUnit 5 tests, restructure the spec folders, move the Rules and Examples you pick under a new spec or a new Rule of their own, put imperative steps under a declarative composite step, separate out the specs of a file that holds several into files of their own, and migrate a Cucumber-JVM project's specs to SpecBinder, a few at a time or all at once.",
     "developerName": "Dmytro Stasyuk",
     "category": "Coding",
     "websiteURL": "https://specbinder.dev",

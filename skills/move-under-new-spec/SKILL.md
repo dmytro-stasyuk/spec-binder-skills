@@ -1,6 +1,6 @@
 ---
 name: move-under-new-spec
-description: Move the Rules and Examples (Scenarios) of a SpecBinder spec file (.specb / .feature) that the given lines or titles pick out under a new top-level Ability (or Feature) of their own in the same file, with a title and user story written for them — the original spec's header is narrowed where it no longer fits what is left, each spec's Background is trimmed to what its own Examples need, and both are linked by Out of scope lines. Optionally checks it by running the spec's tests, publishes the change as a review finding for the author to apply, or goes on to move the new spec into a file of its own. Use when asked to move some Rules or Examples of a spec under a new spec, a new Ability or Feature, give them a spec of their own, or separate them from the rest of their spec within the same file. To move whole specs into files of their own, use `separate-out-specs` instead; to move Examples under a new Rule of the same spec, use `move-under-new-rule`.
+description: Move the Rules and Examples (Scenarios) of a SpecBinder spec file (.specb / .feature) that the given lines or titles pick out under a new top-level Ability (or Feature) of their own in the same file, with a title and user story written for them — the original spec's header is narrowed where it no longer fits what is left, each spec's Background is trimmed to what its own Examples need, and both are linked by Out of scope lines. Optionally checks it by running the spec's tests, publishes the change as a review finding for the author to apply, or goes on to move the new spec into a file of its own. Use when asked to move some Rules or Examples of a spec under a new spec, a new Ability or Feature, give them a spec of their own, or separate them from the rest of their spec within the same file. To move whole specs into files of their own, use `separate-out-specs` instead; to move Examples under a new Rule of the same spec, use `move-under-new-rule`. To have the agent work out how a spec, a Rule or an Example could be split, use `split-spec`.
 argument-hint: <path of a .specb or .feature file> [--only-lines=<lines> | titles of the Rules and Examples to move] [--verify] [--as-review-finding] [--own-file]
 ---
 
@@ -154,19 +154,15 @@ build and run it; read it first. If the spec has no test class yet, it isn't wir
 
 ## 6. As a review finding, with `--as-review-finding`
 
-Publish the whole change as one finding, for the author to apply or dismiss in the IDE. The spec file stays as it
-is. This needs the SpecBinder plugin's tools on the IDE's MCP server (`specbinder_get_review_scope`,
-`specbinder_get_spec_review` and `specbinder_publish_spec_review`), used as the `review-spec` skill uses them.
-Without them, write the change to the file instead, and say so.
+Publish the whole change as one finding, for the author to apply or dismiss in the IDE, beside the spec's other
+findings. The spec file stays as it is. This needs the SpecBinder plugin's tools on the IDE's MCP server
+(`specbinder_get_review_scope`, `specbinder_get_spec_review` and `specbinder_publish_spec_review`), used as the
+`review-spec` skill uses them. Without them, write the change to the file instead, and say so.
 
-1. **Check the review.** Call `specbinder_get_review_scope` and `specbinder_get_spec_review` for the spec.
-   Publishing replaces the spec's current review. If `split` is among the kinds to skip, or the spec still has open
-   findings, ask the author once, saying which. They can tick `split` in the IDE, or let this finding replace the
-   open ones, or both, and you publish; or you write the change to the file instead.
-2. **Check that one finding can hold it.** A fix changes lines within the block its finding is on only. When the
+1. **Check that one finding can hold it.** A fix changes lines within the block its finding is on only. When the
    parts come from more than one block, say so and ask whether to write the change to the file instead.
-3. **Read the spec** through the IDE's file tool, not from disk: the finding names lines as the editor has them.
-4. **Publish** one finding, built as `review-spec` builds a `split` finding: see step 5 of its
+2. **Read the spec** through the IDE's file tool, not from disk: the finding names lines as the editor has them.
+3. **Write one finding**, built as `review-spec` builds a `split` finding: see step 5 of its
    [SKILL.md](../review-spec/SKILL.md), and write the message as its "Writing for the author" says. Give it:
    - `line` the original's `Ability:` line and `quote` its title; `kind` `split`, `category`
      `move-under-new-spec`, and no `check`, since no guideline raised it;
@@ -178,7 +174,9 @@ Without them, write the change to the file instead, and say so.
    - a message saying which Rules and Examples move under the new block, and what the original's header loses,
      and then, in a paragraph of its own, what the fix does: the new block's title and story, any Rule written for
      Examples that left theirs, any Rule left without Examples, and the `Background:` steps it removes.
-5. **Correct and publish again** if the tool turns the finding down.
+4. **Publish it** as [adding-findings-to-a-review.md](../review-spec/references/adding-findings-to-a-review.md)
+   says, with `replaceCategories` `move-under-new-spec` and `replaceLines` the original's `Ability:` line, as
+   `"3"`, so a proposal an earlier run left on that spec gives way to this one.
 
 ## 7. Report
 
@@ -189,7 +187,9 @@ Give:
 - the description lines copied or removed, and any tag that looks like it belongs to one block only;
 - every `Background:` step removed, or that none were;
 - with `--verify`, the Examples' results and any step put back; without it, that no tests were run;
-- with `--as-review-finding`, the finding's number, and that the author applies it in the AI Review tab.
+- with `--as-review-finding`, the finding's number, and that the author applies it in the AI Review tab; any
+  earlier proposal it replaced; and, when `split` is unticked for the spec, that it is set aside until they tick
+  it.
 
 When the original's title changed and the file was named after it, say that the name no longer fits, and suggest
 one after its new title, for the author to give it with the IDE's Rename, which renames the spec's test classes

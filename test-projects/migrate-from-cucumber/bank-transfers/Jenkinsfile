@@ -1,0 +1,35 @@
+pipeline {
+    agent any
+
+    tools {
+        jdk 'jdk-21'
+    }
+
+    options {
+        timeout(time: 20, unit: 'MINUTES')
+    }
+
+    stages {
+        stage('Build') {
+            steps {
+                sh './mvnw -B -DskipTests package'
+            }
+        }
+
+        stage('Smoke tests') {
+            steps {
+                sh "./mvnw -B test -Dcucumber.filter.tags='@smoke'"
+            }
+        }
+    }
+
+    post {
+        always {
+            junit testResults: 'target/surefire-reports/*.xml', allowEmptyResults: true
+            cucumber buildStatus: 'UNSTABLE',
+                    fileIncludePattern: '**/cucumber.json',
+                    jsonReportDirectory: 'target/cucumber-reports',
+                    sortingMethod: 'ALPHABETICAL'
+        }
+    }
+}

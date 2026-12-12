@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "specbinder",
-      "description": "Claude Code and Codex skills for SpecBinder: review Gherkin specs against your own guidelines, turn them into JUnit 5 tests, and keep the spec folders tidy.",
+      "description": "Claude Code and Codex skills for SpecBinder: review Gherkin specs against your own guidelines, turn them into JUnit 5 tests, keep the spec folders tidy, and migrate Cucumber-JVM projects to SpecBinder.",
       "source": "./",
       "category": "development"
     }
